@@ -12,4 +12,4 @@ simulate_correlation.py
 
 
 
-#### For more details regarding the experimental design and the results, please contact: her76@pitt.edu
+#### For more details regarding the experimental design and the results, please contact: ruanhqustc@outlook.com
