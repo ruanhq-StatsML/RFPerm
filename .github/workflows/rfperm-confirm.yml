@@ -1,0 +1,58 @@
+name: RFPerm preference confirmation
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-confirm.yml'
+      - 'switch/confirm.sh'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run the public preference audit
+        run: |
+          test "$(git hash-object R/R/permTest_.R)" = 03635f15d0d488de47a9e329a8fe916053810ac7
+          bash switch/confirm.sh
+      - name: Verified results
+        if: hashFiles('switch/replica/out/SHA256SUMS') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFPerm-Preference-Check
+          path: switch/replica/out/
+          retention-days: 1
+          if-no-files-found: error
+
+  save:
+    needs: verify
+    if: github.ref == 'refs/heads/experiment/rfperm-clean-audit-20270101' && github.repository == 'ruanhq-StatsML/RFPerm'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: RFPerm-Preference-Check
+          path: switch/replica/out/
+      - name: Save only public results to the audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/rfperm-clean-audit-20270101
+          cd switch/replica/out
+          sha256sum -c SHA256SUMS
+          git add -f -- *.csv *.json *.txt *.sha256 SHA256SUMS
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Save the separate confirmation on 1400 previously unused prompts'
+          git push origin HEAD:refs/heads/experiment/rfperm-clean-audit-20270101
