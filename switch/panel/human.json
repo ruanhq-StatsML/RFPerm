@@ -1,0 +1,59 @@
+{
+  "count": 6,
+  "sources": [
+    {
+      "key": "HelpSteer2",
+      "kind": "direct",
+      "id": "nvidia/HelpSteer2",
+      "rev": "990b2711a36180dd19d9c94b8627844866f8982a",
+      "path": "preference/preference.jsonl.gz",
+      "size": 15339272,
+      "sha": "a5cd48600fb7a330cf0ccc8f59051e24e8f236907c379f42eff1ba18da55204b"
+    },
+    {
+      "key": "HelpSteer3",
+      "kind": "direct",
+      "id": "nvidia/HelpSteer3",
+      "rev": "f6d145777bcbde96137596340fab89793acd1031",
+      "path": "preference/train.jsonl.gz",
+      "size": 106484475,
+      "sha": "32b52e1d378f8dab1e4c9ae549da49a5d6fc0875aeafe3f9139e6053beb906bb"
+    },
+    {
+      "key": "multipref",
+      "kind": "direct",
+      "id": "allenai/multipref",
+      "rev": "12910233a0238a997ebe425656e9dfed7b0ff031",
+      "path": "data/train-00000-of-00001.parquet",
+      "size": 19580984,
+      "sha": "14dfd204e4e25e426a49904e738e1edd5269bc5fcd5fc3b2b9344864c3569d87"
+    },
+    {
+      "key": "oasst2",
+      "kind": "rank",
+      "id": "OpenAssistant/oasst2",
+      "rev": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+      "path": "data/train-00000-of-00001-88ba0162028a73fc.parquet",
+      "size": 63494018,
+      "sha": "9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1"
+    },
+    {
+      "key": "CARE_multilingual_preferences",
+      "kind": "rating",
+      "id": "geyang627/CARE_multilingual_preferences",
+      "rev": "af5ee6713c37db9d6bc4003d23790d76c7feb0db",
+      "path": "data/train-00000-of-00001.parquet",
+      "size": 10637887,
+      "sha": "5083ee91d95b5d5167ca9982d59fd2ba7da9700a74f747e428ea8f4715ecd653"
+    },
+    {
+      "key": "webgpt_comparisons",
+      "kind": "direct",
+      "id": "openai/webgpt_comparisons",
+      "rev": "refs%2Fconvert%2Fparquet",
+      "path": "default/train/0000.parquet",
+      "size": 0,
+      "sha": ""
+    }
+  ]
+}
