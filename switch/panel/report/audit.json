@@ -1,0 +1,28 @@
+{
+  "pair_appearances": {
+    "sites/RFPerm-sites-0": 202752,
+    "sites/RFPerm-sites-1": 193536,
+    "human": 22528,
+    "extra": 34048,
+    "trace": 19456,
+    "lengths_test": 633600
+  },
+  "matched": {
+    "inference_training_scoring_seconds": 7930.721738978999,
+    "corpora": 1,
+    "matched_triplets": 11,
+    "configurations": 33,
+    "sampled_tokens": 1622016,
+    "observed_episodes_not_independent": true
+  },
+  "sites": 109,
+  "site_pairs": 198144,
+  "site_trajectories": 297216,
+  "site_tokens": 4755456,
+  "site_flags": 7,
+  "direct_initial_n": 11264,
+  "direct_followup_n": 5632,
+  "site_gate": 0,
+  "length_gate": 0,
+  "length_flags": 2
+}
