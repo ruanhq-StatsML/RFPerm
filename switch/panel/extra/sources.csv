@@ -1,0 +1,5 @@
+key,kind,total,step,id,rev,path,size,sha,screened,unique_scanned,eligible_up_to_cap,draws,rollout_tokens,measured_seconds
+HelpSteer2,direct,2752,128,nvidia/HelpSteer2,990b2711a36180dd19d9c94b8627844866f8982a,preference/preference.jsonl.gz,15339272,a5cd48600fb7a330cf0ccc8f59051e24e8f236907c379f42eff1ba18da55204b,6766,6758,3072,3072,49152,116.706
+multipref,direct,2752,128,allenai/multipref,12910233a0238a997ebe425656e9dfed7b0ff031,data/train-00000-of-00001.parquet,19580984,14dfd204e4e25e426a49904e738e1edd5269bc5fcd5fc3b2b9344864c3569d87,6569,4481,3072,3072,49152,122.792
+oasst2,rank,2752,128,OpenAssistant/oasst2,179dd21fc55192153d94adb0e0ce8f69e222bf75,data/train-00000-of-00001-88ba0162028a73fc.parquet,63494018,9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1,12646,12500,3072,3072,49152,113.756
+CARE_multilingual_preferences,rating,1376,64,geyang627/CARE_multilingual_preferences,af5ee6713c37db9d6bc4003d23790d76c7feb0db,data/train-00000-of-00001.parquet,10637887,5083ee91d95b5d5167ca9982d59fd2ba7da9700a74f747e428ea8f4715ecd653,2277,2273,1694,1536,24576,57.351
