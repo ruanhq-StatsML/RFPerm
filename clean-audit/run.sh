@@ -31,9 +31,10 @@ url="https://huggingface.co/datasets/TIGER-Lab/VideoFeedback/resolve/$rev/annota
 curl -fLsS --retry 3 --max-time 90 "$url" -o input/test.parquet
 echo '028fccd2aa6aa02f3938ff547d617eb23de01d8c9cb734a8bf1b79d4dc2959bb  input/test.parquet' | sha256sum -c -
 .venv/bin/python -c "import pyarrow.parquet as p; a=p.read_table('input/test.parquet');print(a.column_names,a.num_rows);assert a.num_rows==680"
-if test -f study.R && test -f note.tex; then
+if test -f study.R; then
   .venv/bin/python prepare.py
   Rscript study.R
+  if ! test -f note.tex; then exit 0; fi
   cp note.tex results/
   cd results
   pdflatex -interaction=nonstopmode -halt-on-error note.tex > build.log || { tail -65 build.log; exit 1; }
@@ -41,6 +42,9 @@ if test -f study.R && test -f note.tex; then
   pdfinfo note.pdf | grep Pages
   pdftotext -layout note.pdf note.txt
   grep -E 'Overfull|undefined references|Undefined control' note.log || true
-  head -35 note.txt
+  cat note.txt
+  mkdir -p preview
+  pdftoppm -scale-to 870 -png note.pdf preview/page
+  sha256sum *.csv *.tex *.json note.pdf > SHA256SUMS
   rm -f *.aux *.log *.out
 fi
