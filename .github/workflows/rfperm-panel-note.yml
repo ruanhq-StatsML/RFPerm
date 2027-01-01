@@ -10,7 +10,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 19
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,9 +24,16 @@ jobs:
           python3 decision_audit.py
           python3 label_cost.py
           cd report
-          export DEBIAN_FRONTEND=noninteractive
-          sudo apt-get -qq update
-          sudo apt-get -qq install --no-install-recommends -y texlive-latex-base texlive-latex-recommended poppler-utils >/tmp/tex.log
+      - name: Install the document toolchain
+        run: |
+          set -euo pipefail
+          opts=(-o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::ForceIPv4=true -o Dpkg::Use-Pty=0)
+          sudo timeout -k 10 115 apt-get "${opts[@]}" update || echo "Using runner's existing Ubuntu index where necessary"
+          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get "${opts[@]}" install --no-install-recommends -y texlive-latex-base texlive-latex-recommended poppler-utils
+      - name: Typeset and check every page
+        working-directory: switch/panel/report
+        run: |
+          set -euo pipefail
           pdflatex -halt-on-error -interaction=nonstopmode Panel.tex > latex.txt || { tail -40 latex.txt; exit 1; }
           pdflatex -halt-on-error -interaction=nonstopmode Panel.tex > latex.txt
           pdfinfo Panel.pdf | grep Pages
