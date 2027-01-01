@@ -35,3 +35,32 @@ jobs:
           path: clean-audit/results/
           retention-days: 1
           if-no-files-found: error
+
+  save:
+    needs: verify
+    if: github.ref == 'refs/heads/experiment/rfperm-clean-audit-20270101' && github.repository == 'ruanhq-StatsML/RFPerm'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: RFPerm-Clean-Audit
+          path: clean-audit/results/
+      - name: Save only public results to the audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/rfperm-clean-audit-20270101
+          cd clean-audit/results
+          sha256sum -c SHA256SUMS
+          git add -f -- *.csv ledger.csv.gz *.tex data.json session.txt SHA256SUMS note.pdf note.txt preview/page-*.png
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Retain the compiled note and verified public audit decisions'
+          git push origin HEAD:refs/heads/experiment/rfperm-clean-audit-20270101
