@@ -1,0 +1,93 @@
+name: RFPerm long checkpoint regression
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-long.yml'
+      - 'switch/long.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install and verify the original dependencies
+        run: |
+          set -euo pipefail
+          test "$(git hash-object R/R/permTest_.R)" = 03635f15d0d488de47a9e329a8fe916053810ac7
+          cd switch
+          sed '/^if test -f train.py/,$d' run.sh > init.sh
+          sed '/^Rscript monitor.R/,$d' verify.sh > install.sh
+          bash init.sh
+          bash install.sh
+          mkdir -p long
+          cp out/sources.sha256 out/versions.txt long/
+          echo "R_LIBS_USER=$PWD/.Rlib" >> "$GITHUB_ENV"
+      - name: Verify the first paired runs at three prefix lengths
+        working-directory: switch
+        env:
+          PYTHONUNBUFFERED: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          TOKENIZERS_PARALLELISM: "false"
+          OMP_NUM_THREADS: "3"
+          MKL_NUM_THREADS: "3"
+        run: .venv/bin/python long.py first
+      - name: Checkpoint the first triplet
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-verified-triplet
+          path: switch/long/
+          retention-days: 1
+      - name: Finish the two-hour regression with full matched triplets
+        working-directory: switch
+        env:
+          PYTHONUNBUFFERED: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          TOKENIZERS_PARALLELISM: "false"
+          OMP_NUM_THREADS: "3"
+          MKL_NUM_THREADS: "3"
+        run: |
+          .venv/bin/python long.py rest
+          cd long
+          sha256sum *.csv *.gz *.json *.txt *.sha256 >SHA256SUMS
+      - name: Verified results
+        if: hashFiles('switch/long/SHA256SUMS') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFPerm-Vary-Length
+          path: switch/long/
+          retention-days: 1
+          if-no-files-found: error
+
+  save:
+    needs: verify
+    if: github.ref == 'refs/heads/experiment/rfperm-clean-audit-20270101' && github.repository == 'ruanhq-StatsML/RFPerm'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: experiment/rfperm-clean-audit-20270101
+      - uses: actions/download-artifact@v4
+        with:
+          name: RFPerm-Vary-Length
+          path: switch/long/
+      - name: Save only public results to the audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/rfperm-clean-audit-20270101
+          cd switch/long
+          sha256sum -c SHA256SUMS
+          git add -f -- *.csv *.gz *.json *.txt *.sha256 SHA256SUMS
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Store the verified RFPerm length and partition study'
+          git push origin HEAD:refs/heads/experiment/rfperm-clean-audit-20270101
