@@ -1,0 +1,64 @@
+name: RFPerm panel report
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-report.yml'
+      - 'switch/panel/validate.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run the public preference audit
+        run: |
+          test "$(git hash-object R/R/permTest_.R)" = 03635f15d0d488de47a9e329a8fe916053810ac7
+          cd switch/panel
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends -y r-base-core r-cran-ranger > /tmp/packages.log
+          Rscript transfer.R
+          python3 validate.py --sites-only
+          cd report
+          sha256sum *.csv > SHA256SUMS
+      - name: Verified results
+        if: hashFiles('switch/panel/report/SHA256SUMS') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFPerm-report
+          path: switch/panel/report/
+          retention-days: 1
+          if-no-files-found: error
+
+  save:
+    needs: verify
+    if: github.ref == 'refs/heads/experiment/rfperm-clean-audit-20270101' && github.repository == 'ruanhq-StatsML/RFPerm'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: experiment/rfperm-clean-audit-20270101
+      - uses: actions/download-artifact@v4
+        with:
+          name: RFPerm-report
+          path: switch/panel/report/
+      - name: Save only public results to the audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/rfperm-clean-audit-20270101
+          cd switch/panel/report/
+          sha256sum -c SHA256SUMS
+          git add -f -- *.csv SHA256SUMS
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Retain the verified report audit and source checksums'
+          git push origin HEAD:refs/heads/experiment/rfperm-clean-audit-20270101
