@@ -78,28 +78,35 @@ feat=precompute()
                 print('TRACE',name,cmd[-1],re.findall(r'line \d+|[A-Za-z]+Error',done.stderr.decode('utf-8','replace'))[-6:])
                 raise RuntimeError('fit')
     finally:(d/'data.json').unlink(missing_ok=True)
-    diff=0
+    diff=0;trip={};mismatches=collections.Counter()
     for j in ['test','dev']:
         for r in rows(out,j+'_pairs'):
             z=ledger[name,j,r['checkpoint'],r['index']]
-            diff+=int(any(abs(float(r[k])-float(v))>1e-7 for k,v in zip(('freeze','sft','rl','rm'),z)))
+            for col,v in zip(('freeze','sft','rl','rm'),z):
+                mismatches[col]+=int(abs(float(r[col])-float(v))>1e-7)
+    diff=sum(mismatches.values())
     for a,b in [('rfperm','p'),('dev','eligible')]:
         for r in rows(out,a):
             prev=old[name,r['checkpoint']]
-            diff+=int(abs(float(prev[b])-float(r[b]))>1e-8)
-    if diff:
-        send(ROOT,'coverage',dict(key=name,extra=tail,status='identity_failure_'+str(diff)))
-        return
+            gap=abs(float(prev[b])-float(r[b]))
+            trip[b]=max(gap,trip.get(b,0))
+            diff+=int(gap>1e-8)
+    # Preserve the strict primary criterion. Export nonidentical refits separately
+    # for sensitivity, never reclassify them as verified.
+    status='refit' if diff else 'verified'
+    trace=dict(key=name,**mismatches,max_abs_p_diff=trip['p'],gate_diff=trip['eligible'],status=status)
+    send(ROOT,'identity',trace)
+    if diff: print('REFIT',trace,flush=True)
     with gzip.open(ROOT/'confirmation.csv.gz','at',newline='') as sink:
         w=csv.writer(sink)
         for r in rows(out,'again_pairs'):
             w.writerow([name,r['checkpoint'],r['index'],r['freeze'],r['sft'],r['rl'],r['rm']])
     for r in rows(out,'again'):
         z=old[name,r['checkpoint']]
-        send(ROOT,'new',dict(key=name,step=m,position=int(r['checkpoint'])//m,**r,
+        send(ROOT,'new',dict(key=name,replication=status,step=m,position=int(r['checkpoint'])//m,**r,
             initial=z['delta'],**{k:z[k] for k in ('p','alert','eligible','loss','perm','point')}))
-    send(ROOT,'coverage',dict(key=name,extra=tail,status='verified'))
-    print('CONFIRMED',name,tail,round(time.monotonic()-st,2),flush=True)
+    send(ROOT,'coverage',dict(key=name,extra=tail,status=status))
+    print(status,name,tail,round(time.monotonic()-st,2),flush=True)
 
 def main():
     sources=rows(source,'sources109')
@@ -121,5 +128,5 @@ def main():
             send(ROOT,'coverage',dict(key=s['key'],extra=0,status=type(e).__name__))
     print('TALLY',collections.Counter(r['status'] for r in rows(ROOT,'coverage')))
     assert len(rows(ROOT,'coverage'))==min(len(work),int(sys.argv[2]))
-    assert len(rows(ROOT,'new'))==4*sum(r['status']=='verified' for r in rows(ROOT,'coverage'))
+    assert len(rows(ROOT,'new'))==4*sum(r['status'] in ('verified','refit') for r in rows(ROOT,'coverage'))
 if __name__=='__main__':main()
