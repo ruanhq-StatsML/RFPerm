@@ -68,11 +68,13 @@ feat=precompute()
     (d/'train.py').write_text(t+"\nevaluate('again')\n")
     mon=patch((BASE/'monitor.R').read_text(),'length(a)==512,length(b)==128',f'length(a)=={m},length(b)=={m}')
     mon=patch(mon,'nrow(a)==8','nrow(a)==4')
+    mon=patch(mon,'for(i in 1:8)','for(i in 1:4)')
     (d/'monitor.R').write_text(mon)
     try:
         for cmd in [[sys.executable,'-B','train.py'],['Rscript','monitor.R']]:
             done=subprocess.run(cmd,cwd=d,capture_output=True,timeout=300)
             if done.returncode:
+                if cmd[0]=='Rscript':print(done.stderr.decode('utf-8','replace')[-450:])
                 print('TRACE',name,cmd[-1],re.findall(r'line \d+|[A-Za-z]+Error',done.stderr.decode('utf-8','replace'))[-6:])
                 raise RuntimeError('fit')
     finally:(d/'data.json').unlink(missing_ok=True)
