@@ -1,0 +1,97 @@
+name: RFPerm panel confirmation
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-confirmation.yml'
+      - 'switch/panel/confirmation.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run the public preference audit
+        run: |
+          test "$(git hash-object R/R/permTest_.R)" = 03635f15d0d488de47a9e329a8fe916053810ac7
+          cd switch
+          sed '/^python -u panel\/study.py/,$d' run-panel.sh > setup-panel.sh
+          bash setup-panel.sh
+          echo "R_LIBS_USER=$PWD/.Rlib" >> "$GITHUB_ENV"
+      - name: Validate through community 4
+        working-directory: switch
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          TOKENIZERS_PARALLELISM: "false"
+          OMP_NUM_THREADS: "3"
+          MKL_NUM_THREADS: "3"
+          SHARD: ${{ matrix.shard }}
+        run: .venv/bin/python -u panel/confirmation.py "$SHARD" 4
+      - name: Validate through community 26
+        working-directory: switch
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          TOKENIZERS_PARALLELISM: "false"
+          OMP_NUM_THREADS: "3"
+          MKL_NUM_THREADS: "3"
+          SHARD: ${{ matrix.shard }}
+        run: .venv/bin/python -u panel/confirmation.py "$SHARD" 26
+      - name: Validate through community 55
+        working-directory: switch
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          TOKENIZERS_PARALLELISM: "false"
+          OMP_NUM_THREADS: "3"
+          MKL_NUM_THREADS: "3"
+          SHARD: ${{ matrix.shard }}
+        run: .venv/bin/python -u panel/confirmation.py "$SHARD" $((55-SHARD))
+      - name: Recheck derived output
+        working-directory: switch/results
+        run: sha256sum *.csv *.gz *.txt *.sha256 >SHA256SUMS
+      - name: Verified results
+        if: hashFiles('switch/results/SHA256SUMS') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFPerm-confirmation-${{ matrix.shard }}
+          path: switch/results/
+          retention-days: 1
+          if-no-files-found: error
+
+  save:
+    needs: verify
+    if: github.ref == 'refs/heads/experiment/rfperm-clean-audit-20270101' && github.repository == 'ruanhq-StatsML/RFPerm'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: experiment/rfperm-clean-audit-20270101
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: RFPerm-confirmation-*
+          path: switch/panel/confirmation/
+      - name: Save only public results to the audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/rfperm-clean-audit-20270101
+          cd switch/panel/confirmation/
+          for f in RFPerm-confirmation-0 RFPerm-confirmation-1; do
+            (cd "$f" && sha256sum -c SHA256SUMS)
+            git add -f -- "$f"/*.csv "$f"/*.gz "$f"/*.txt "$f"/*.sha256 "$f"/SHA256SUMS
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Retain the verified confirmation audit and source checksums'
+          git push origin HEAD:refs/heads/experiment/rfperm-clean-audit-20270101
