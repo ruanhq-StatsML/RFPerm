@@ -21,9 +21,10 @@ def delta(r,b):
     return 100*(float(r['rl'])-float(r[b]))
 def count(d,t=1e-7):
     return dict(wins=sum(x>t for x in d),ties=sum(abs(x)<=t for x in d),losses=sum(x< -t for x in d))
-coverage=[];new=[];ledger=collections.defaultdict(dict);timings=[]
+coverage=[];new=[];identity=[];ledger=collections.defaultdict(dict);timings=[]
 for j in range(2):
     p=Path('confirmation/RFPerm-confirmation-'+str(j));audited(p)
+    identity+=csvrows(p,'identity')
     coverage+=csvrows(p,'coverage');new+=csvrows(p,'new')
     with gzip.open(p/'confirmation.csv.gz','rt') as f:
         for name,k,i,*v in csv.reader(f):
@@ -31,7 +32,11 @@ for j in range(2):
             ledger[name,k][i]=dict(zip(['freeze','sft','rl','direct_reward'],map(float,v)))
     timings+=csvrows(Path('sites/RFPerm-sites-'+str(j)),'timing')
 assert len(coverage)==len(set(r['key'] for r in coverage))==109
-ok={r['key'] for r in coverage if r['status']=='verified'}
+ok={r['key'] for r in coverage if r['status'] in ('verified','refit')}
+strict={z['key'] for z in identity if z['status']=='verified'}
+assert len(identity)==len(ok) and strict=={r['key'] for r in coverage if r['status']=='verified'}
+assert strict=={r['key'] for r in new if r['replication']=='verified'}
+write('identity',sorted(identity,key=lambda z:z['key']))
 assert len(new)==4*len(ok) and set(z['key'] for z in new)==ok
 dec=csvrows(D,'decisions');assert len(dec)==872
 dmap={(r['key'],r['checkpoint']):r for r in dec if r['task']=='choice'}
@@ -51,9 +56,12 @@ def order(r):return r['key'],int(r.get('position',0))
 write('coverage',sorted(coverage,key=order))
 write('confirmation',sorted(new,key=order))
 audit=[]
-for step in (0,128,64,32):
+for step in (0,128,64,32,-1,-2):
+    # Step 0 pools only strict replications. -1 pools all refits and
+    # exact replications. -2 retains every match on the underlying hits.
+    ident={z['key'] for z in identity if all(float(z[k])==0 for k in ['rl','rm','sft','freeze','gate_diff'])}
     for pos in (2,1,4,8):
-        cohort=[z for z in new if int(z['position'])==pos and step in (0,int(z['step']))]
+        cohort=[z for z in new if int(z['position'])==pos and (step==-1 or (step==-2 and z['key'] in ident) or (step in (0,int(z['step'])) and z['key'] in strict))]
         if len(cohort)<2:continue
         for ctrl in comparators:
             ds=[];allhits=[]
@@ -71,9 +79,10 @@ print('PRIMARY',audit[:3],flush=True)
 # A rule may incur at most one switch per community, with zero incremental
 # credit for abstentions. Each switch measures only one additional block.
 policy=[];individual=[]
-for split,rows in [('initial_choice',list(dmap.values())),('initial_generation',[z for z in dec if z['task']=='generation']),('new_choice',new)]:
+for split,rows in [('initial_choice',list(dmap.values())),('initial_generation',[z for z in dec if z['task']=='generation']),('new_choice',[z for z in new if z['key'] in strict]),('all_refits',new)]:
     groups=collections.defaultdict(list)
     for z in rows:groups[z['key']].append(z)
+    if len(groups)<2:continue
     for mode in ['fixed1','fixed2','fixed4','fixed8','point','eligible','alert','loss','perm']:
         gains=[];used=[];n=0;plus=0;minus=0;net=0
         for key,rr in sorted(groups.items()):
