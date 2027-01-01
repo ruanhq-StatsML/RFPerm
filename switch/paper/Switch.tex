@@ -1,0 +1,167 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.97in,top=.89in,bottom=.88in,headheight=14pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,graphicx,fancyhdr}
+\definecolor{ink}{RGB}{21,52,75}\definecolor{teal}{RGB}{0,103,95}
+\definecolor{warn}{RGB}{142,59,31}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=ink,pdftitle={When Should SFT Give Way to RLHF?},pdfauthor={Heqiao}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{RFPerm \enspace / \enspace Training decisions}}
+\fancyhead[R]{\small\textcolor{ink}{Heqiao}}\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\topic}[1]{\par\addvspace{5pt}{\color{ink}\large\bfseries #1\par}\nobreak}
+\newcommand{\subtopic}[1]{\par\addvspace{3pt}{\color{teal}\bfseries #1\par}\nobreak}
+\newcommand{\tabhead}[1]{\par\addvspace{3pt}\noindent{\small\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\tnote}[1]{{\small #1\par}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} When Should SFT Give Way to RLHF?}\\[6pt]
+{\large Paired updates on human summary preferences}\\[6pt]
+{\large Heqiao}
+\end{center}
+\vspace{-4pt}
+\begin{quotation}\small\noindent
+\textbf{Abstract.}
+We test whether one more block of supervised fine-tuning (SFT) should be replaced by reinforcement learning from human feedback (RLHF). Using a frozen Pythia-14M backbone, we train a generative output adapter and a separate two-choice policy at four checkpoints. Neither policy qualifies for a switch under our validation rule. At 256 examples the generative policy gains 1.08 percentage points on validation but loses 0.31 on held-out posts. The two-choice policy gains 1.33 points at two checkpoints in that holdout. On 1,400 further posts the same choice comparisons both reverse to a loss of 1.29 points. The experiment evaluates agreement with existing human judgments using short prefixes. New continuations have no independent human ratings.
+\end{quotation}
+\vspace{-6pt}
+\topic{1 \enspace The decision is local to a training checkpoint}
+At $k\in\{128,256,512,1024\}$ supervised examples, we copy the current policy. One copy stays fixed, another receives 128 more supervised examples, and the third uses the same prompts with a reward learned from earlier human preferences. Each trained copy receives 16 optimizer updates. Later checkpoints follow the supervised path. The experiment estimates the value of the next block. It cannot establish a globally optimal training schedule.
+
+For each post $i$ let $C_i(a)$ be one if policy $a$ ranks the human-preferred prefix first, zero otherwise and one half for a tie. For generation we average this credit over rollout seeds. The paired gain over SFT is
+\[
+ \widehat{\Delta}_{k}=\frac{1}{n}\sum_{i=1}^n
+ \left[C_i({\rm RL}_k)-C_i({\rm SFT}_k)\right].
+\]
+We require a lower confidence bound above one percentage point against continued SFT and above zero against freezing. For generation, the mean log loss of the preferred prefix may rise by at most 0.05 nats per token versus SFT. These are proposed operating margins. We lock the earliest passing checkpoint separately for each task before calculating final scores.
+
+\tabhead{Table 1. Decisions on 1,200 validation posts}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Task & $k$ & SFT & RLHF & Gain & LB vs SFT & LB vs freeze\\
+\midrule
+Generate & 128 & 47.83 & 47.03 & -0.81 & -2.34 & -0.88 \\
+Generate & 256 & 46.83 & 47.92 & +1.08 & -0.41 & -0.96 \\
+Generate & 512 & 46.58 & 46.86 & +0.28 & -1.14 & -1.41 \\
+Generate & 1024 & 46.58 & 46.69 & +0.11 & -1.19 & -0.90 \\
+\midrule
+Choose & 128 & 52.50 & 54.25 & +1.75 & -2.34 & -2.52 \\
+Choose & 256 & 52.58 & 53.00 & +0.42 & -2.53 & -3.41 \\
+Choose & 512 & 53.58 & 53.75 & +0.17 & -2.51 & -0.68 \\
+Choose & 1024 & 53.50 & 53.25 & -0.25 & -3.12 & -2.21 \\
+\bottomrule
+\end{tabular*}\par}
+\tnote{Accuracy is in percent. Gains and lower bounds (LB) are in percentage points. For each paired contrast we subtract $2.734$ standard errors from the mean. This approximate one-sided normal calculation allocates $0.05/16$ to each of two comparisons at four checkpoints in two tasks. All eight lower bounds against SFT fall below the required $+1$ point.}
+\newpage
+\topic{2 \enspace What changes at a checkpoint?}
+\subtopic{Human feedback and split integrity}
+We use OpenAI's public TL;DR comparisons [1]. The two files contain 92,858 and 86,086 rows. Repeated comparisons of the same post would distort precision. We keep the first usable pair by file order for each ID, sort groups by a seeded hash, and remove repeated normalized posts, tokenized contexts and unordered response-prefix pairs. Both prefixes must contain 16 tokens and differ. This favors longer examples. It also discards additional ratings that could inform disagreement.
+
+We sample 4,096 training posts for the reward model, 512 for the RFPerm reference and 1,152 for an ordered replay. The official \code{valid1} and \code{valid2} partitions contribute 1,200 and 2,400 other posts. We never train on either. The replay order is reproducible and has no calendar interpretation.
+
+\subtopic{A small generative policy with a trainable output adapter}
+Pythia-14M [2] supplies fixed hidden states for a 64-token context, including the opening and end of the post and a TL;DR cue. A trainable linear layer maps a normalized hidden state to 513 logit adjustments, one for each of 512 frequent tokens from the reward block and one shared adjustment for every other token. For token $w$ in group $g(w)$,
+\[
+ \pi_\theta(w\mid h)=
+ \frac{p_0(w\mid h)\exp b_{\theta,g(w)}(h)}
+ {\sum_j P_0(g=j\mid h)\exp b_{\theta,j}(h)}.
+\]
+This retains the base model's within-group odds. Evaluation verifies the grouped normalizer against a full-vocabulary calculation. Only the 66,177 adapter parameters are updated. SFT maximizes likelihood of the preferred prefix.
+
+\subtopic{Two ways to use the same historical judgments}
+A separate linear Bradley--Terry model predicts human preferences from conditional mean hidden states, token overlap, repetition and common-token frequency. It remains frozen. For generation, we sample two continuations of 16 tokens per post from the current policy. Each receives the other continuation's reward as a leave-one-out baseline [3]. A per-token KL penalty of 0.10 relative to the starting checkpoint is differentiated at sampled histories. We repeat each RL update with three rollout seeds.
+
+The second task chooses between two supplied prefixes. A linear policy is trained by supervised choice likelihood or by maximizing expected learned reward less $0.10\,{\rm KL}(\pi\Vert\pi_{\rm start})$. Both actions are enumerated exactly. This task needs no decoding.
+
+\subtopic{Where RFPerm enters}
+At each fork the frozen policy's loss on 128 incoming posts is compared with its loss on the 512 reference posts. We call \code{RFPerm::permTest\_} [4] with 9,999 permutations, align the sign of the returned differences, include ties, and add one to numerator and denominator. We flag an increase at $p\leq0.05/8$. With a randomized replay this is a diagnostic for batch differences. The decision to change training requires independent evidence of preference gain.
+\newpage
+\topic{3 \enspace What the first holdout revealed}
+No checkpoint cleared the validation gate. The following results describe all planned comparisons on 2,400 other posts. We kept the decision file unchanged after scoring. The intervals below do not adjust for choosing a favorable checkpoint after seeing the outcomes.
+\tabhead{Table 2. Agreement with human preferences on the first holdout}
+{\setlength{\tabcolsep}{3pt}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrc@{}}
+\toprule
+Task & $k$ & Freeze & SFT & RLHF & Gain & \makebox[147pt]{\small$-3$\hfill$0$\hfill$+3$}\\
+\midrule
+Generate & 128 & 46.79 & 46.50 & 47.06 & +0.56 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(71.65,3){\line(1,0){30.25}}\put(71.65,1){\line(0,1){4}}\put(101.90,1){\line(0,1){4}}\color{teal}\put(86.78,3){\circle*{4.3}}\end{picture} \\
+Generate & 256 & 46.50 & 47.21 & 46.90 & -0.31 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(52.69,3){\line(1,0){28.55}}\put(52.69,1){\line(0,1){4}}\put(81.25,1){\line(0,1){4}}\color{teal}\put(66.97,3){\circle*{4.3}}\end{picture} \\
+Generate & 512 & 47.04 & 47.00 & 46.97 & -0.03 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(58.05,3){\line(1,0){30.63}}\put(58.05,1){\line(0,1){4}}\put(88.67,1){\line(0,1){4}}\color{teal}\put(73.36,3){\circle*{4.3}}\end{picture} \\
+Generate & 1024 & 47.04 & 47.38 & 47.21 & -0.17 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(55.30,3){\line(1,0){29.74}}\put(55.30,1){\line(0,1){4}}\put(85.04,1){\line(0,1){4}}\color{teal}\put(70.17,3){\circle*{4.3}}\end{picture} \\
+\midrule
+Choose & 128 & 51.92 & 52.00 & 52.58 & +0.58 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(43.04,3){\line(1,0){88.75}}\put(43.04,1){\line(0,1){4}}\put(131.79,1){\line(0,1){4}}\color{teal}\put(87.42,3){\circle*{4.3}}\end{picture} \\
+Choose & 256 & 52.00 & 52.25 & 53.58 & +1.33 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(70.87,3){\line(1,0){67.59}}\put(70.87,1){\line(0,1){4}}\put(138.46,1){\line(0,1){4}}\color{teal}\put(104.67,3){\circle*{4.3}}\end{picture} \\
+Choose & 512 & 52.63 & 51.79 & 53.13 & +1.33 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(76.08,3){\line(1,0){57.18}}\put(76.08,1){\line(0,1){4}}\put(133.26,1){\line(0,1){4}}\color{teal}\put(104.67,3){\circle*{4.3}}\end{picture} \\
+Choose & 1024 & 52.17 & 51.75 & 51.88 & +0.13 & \begin{picture}(147,10)(0,-2)\color{gray!65}\put(74,-2){\line(0,1){10}}\color{ink}\put(45.61,3){\line(1,0){62.53}}\put(45.61,1){\line(0,1){4}}\put(108.14,1){\line(0,1){4}}\color{teal}\put(76.88,3){\circle*{4.3}}\end{picture} \\
+\bottomrule
+\end{tabular*}\par}
+}\tnote{The three policy columns are percentages. Gain is RLHF minus SFT in percentage points. Points and horizontal lines give that gain and a pointwise 95\% paired normal interval. The vertical line is zero. Each post contributes one paired observation after averaging rollout seeds.}
+
+\subtopic{Why the comparator matters}
+The choice policy at 512 shows the strongest apparent contrast. It corrects 132 SFT decisions, loses 100 that SFT got right, and agrees on 2,168. Its net gain of 32 choices is $+1.33$ points, with a pointwise interval of $[0.09,2.58]$. Compared with the frozen checkpoint it gains only 12 choices ($+0.50$ points). Part of the apparent advantage comes from the SFT branch losing accuracy.
+
+At 256, the choice policy also nets 32 more correct choices, but with 178 gains and 146 losses. More disagreements widen the interval to $[-0.14,2.80]$. The reward model alone chooses the preferred prefix on 52.04\% of these posts. It is a useful low-cost comparator for reranking.
+
+\subtopic{A separate check on predictive loss}
+For generation we rank the two supplied prefixes by average conditional token log likelihood. Accuracy stays below 50\% for all three arms. For choice we rank by the policy score. In both tasks, RLHF increases held-out log loss relative to SFT at every checkpoint, including those where it improves the ranking.
+\tabhead{Table 3. Pre-update RFPerm tests and post-update changes in log loss}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$k$ & Generate $p$ & Choose $p$ & Generate loss change & Choose loss change\\
+\midrule
+128 & 0.9105 & 0.3237 & +0.0441 & +0.0202 \\
+256 & 0.4737 & 0.1458 & +0.0340 & +0.0347 \\
+512 & 0.5891 & 0.8102 & +0.0275 & +0.0434 \\
+1024 & 0.7572 & 0.1072 & +0.0038 & +0.0863 \\
+\bottomrule
+\end{tabular*}\par}
+\tnote{Loss change is RLHF minus SFT on the first holdout, in nats per preferred token for generation and nats per decision for choice. Positive means worse. None of the eight pre-update tests crosses $0.00625$. No natural change point was established.}
+
+A batch alert can justify investigating a new data source. These trials do not establish that alerts predict whether RLHF will help. Every fork was evaluated, even without an alert.
+\newpage
+\topic{4 \enspace A check on 1,400 unused posts}
+The first holdout suggested a possible choice advantage after 256 or 512 supervised examples. We fixed the contrasts below before scoring the next 1,400 distinct posts from \code{valid2}. We repeated training with the same data, seeds and settings. This checks new posts from the same source, conditional on a common training design.
+
+\tabhead{Table 4. Follow-up on the two-choice policy}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrr@{}}
+\toprule
+$k$ & Comparator & Gains & Losses & Ties & Net (pp) & Lower (pp)\\
+\midrule
+256 & SFT & 79 & 97 & 1224 & -1.29 & -3.41 \\
+256 & Freeze & 135 & 156 & 1109 & -1.50 & -4.23 \\
+512 & SFT & 62 & 80 & 1258 & -1.29 & -3.19 \\
+512 & Freeze & 50 & 53 & 1297 & -0.21 & -1.84 \\
+\bottomrule
+\end{tabular*}\par}
+\tnote{Gains and losses count posts where only one of the two policies was correct. A tie denotes equal correctness. Lower bounds use a one-sided normal approximation with $0.05/4$ per comparison. All four Holm-adjusted one-sided exact sign-test $p$-values against zero gain are 1.}
+
+The apparent benefit at both checkpoints reversed. At 512 the first study found 32 extra correct decisions out of 2,400. This check found 18 fewer out of 1,400. The data support neither a fixed switch point nor a claim of systematic harm.
+
+For generation, the gain at 128 was $+0.56$ points in the first holdout and $+0.55$ in the follow-up. Both are below the one-point margin. On the follow-up, the frozen adapter scored 48.14\% and RLHF scored 48.12\%. Keeping that checkpoint is a credible alternative.
+\subtopic{How much would a switch have to earn?}
+For $H$ future decisions, let $v$ be the value of one additional correct choice. Let $\Delta C$ include incremental sampling, reward fitting, labeling and deployment costs relative to the best feasible alternative. A risk-averse team can require
+\[
+ H\,v\,L>\Delta C,\qquad L=\min\{L_{\rm RL-SFT},L_{\rm RL-freeze}\},
+\]
+where each $L$ is a conservative lower bound on the gain in correct choices per decision. If costs differ by comparator, apply the inequality separately to each. A nonpositive $L$ cannot support a switch at a positive premium.
+
+The first run sampled 3,072 continuations (49,152 tokens). On this CPU, one 128-post generation update averaged 3.925 seconds for RLHF and 0.019 seconds for SFT with cached states. The timers exclude shared preparation and historical reward fitting. These are local update costs. No monetary return was measured.
+
+\subtopic{A release criterion for longer outputs}
+Collect blinded human preferences on whole new outputs from all three branches, with randomized presentation order and a prespecified review cost. Keep ties, flag safety regressions separately, and repeat across independent training seeds. A gain in the probability assigned to an archived prefix alone cannot justify a production switch.
+\subtopic{Sources and reproducibility}
+{\footnotesize\setlength{\parskip}{2pt}
+[1] N. Stiennon et al. (2020). \href{https://arxiv.org/abs/2009.01325}{Learning to summarize from human feedback}. \href{https://github.com/openai/summarize-from-feedback}{OpenAI data and splits}.\par
+[2] S. Biderman et al. (2023). \href{https://arxiv.org/abs/2304.01373}{Pythia}. \href{https://huggingface.co/EleutherAI/pythia-14m/tree/cf967c0a9a04383db6f7b1108d86b2962634b4ac}{EleutherAI/pythia-14m}, revision cf967c0a.\par
+[3] A. Ahmadian et al. (2024). \href{https://arxiv.org/abs/2402.14740}{Back to Basics. Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs}.\par
+[4] H. Ruan and L. Mentch. \href{https://github.com/ruanhq-StatsML/RFPerm/tree/f6ad4b8e11068354a0eeafb8e334dae39ac832ca/R}{RFPerm 0.1.0}. \href{https://github.com/ruanhq-StatsML/RFPerm/tree/366d55d6eefb79ea2a8afbee995b3b10bf902638/switch}{Frozen code, source hashes and paired scores}.\par}
+\end{document}
