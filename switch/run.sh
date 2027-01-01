@@ -13,30 +13,26 @@ for split in train validation; do
     curl -sfL --retry 2 --max-time 100 "$base/$rev/comparisons/$split/0000.parquet" -o "input/$split.parquet" && break
   done
 done
-sha256sum input/*.parquet
-python - <<'PY'
-import pyarrow.parquet as pq,collections
-for split in ['train','validation']:
- t=pq.read_table('input/'+split+'.parquet')
- print(t.schema)
- a=t.to_pylist()
- print(split,len(a),collections.Counter((r.get('split'),bool(r['info'].get('post'))) for r in a))
- print('IDS',collections.Counter((s,len({str(t['info'].get('id')) for t in a if t['split']==s and t['info'].get('post')})) for s in {t['split'] for t in a}))
- print('batch counts',collections.Counter(r['batch'] for r in a))
-PY
 mkdir -p input/lm
-curl -fsSL --retry 3 'https://huggingface.co/api/models/EleutherAI/pythia-14m' -o input/model.json
-rev=$(python -c "import json;print(json.load(open('input/model.json'))['sha'])")
-echo "LM_REV $rev"
+rev=cf967c0a9a04383db6f7b1108d86b2962634b4ac
 for file in config.json model.safetensors tokenizer.json tokenizer_config.json special_tokens_map.json; do
   curl -fsSL --retry 2 --max-time 100 "https://huggingface.co/EleutherAI/pythia-14m/resolve/$rev/$file" -o input/lm/$file
 done
-sha256sum input/lm/*
+cat >out/sources.sha256 <<'END'
+8520dcdbd838ec0d03a850a661a07a410450eafdcdd6c862d868510e82f8f1fb  input/train.parquet
+e38618270bbc24d35da7b03671a6a701d20efbd4c96a6a853e0096ab85b8e4de  input/validation.parquet
+f97f966a66c444890ed461fff2a51eefb15d74303df05b948124719f199b0b17  input/lm/config.json
+116a02532db461f91386a5b20f942ff2c8d4de7341e21b55caafc3d7b25f49a1  input/lm/model.safetensors
+10b8c8852c1e1f70b54d9aff61728408c28971c0e97a6c5a7b2debbd1d3e9c0c  input/lm/special_tokens_map.json
+870f4e2baa6b683221fa52004d5d6f40ab8c9d31961617304b78c910c2c3caf2  input/lm/tokenizer.json
+eee017c5bd133137f45907bd0a6e781e2ccd1a533734b7ed2a2f2f4446659809  input/lm/tokenizer_config.json
+END
+sha256sum -c out/sources.sha256
 python -m pip -q install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip -q install transformers==4.49.0
-python - <<'PY'
-import torch, transformers as tr
-lm=tr.AutoModelForCausalLM.from_pretrained("input/lm",use_safetensors=True,local_files_only=True)
-t=tr.AutoTokenizer.from_pretrained("input/lm",local_files_only=True)
-print('FORWARD',torch.__version__,lm.num_parameters(),lm(t("Summarize this public example",return_tensors='pt').input_ids).logits.shape)
-PY
+python -m pip freeze >out/versions.txt
+if test -f train.py; then
+  python train.py
+else
+  python features.py
+fi
