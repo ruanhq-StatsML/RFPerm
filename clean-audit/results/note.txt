@@ -1,0 +1,184 @@
+                    When Does Batch Testing Improve
+                           Label Cleaning?
+                        A fixed-budget audit of video ratings with RFPerm
+                                                   Heqiao
+
+      Abstract. A video can carry a valid score that belongs to a different clip. We test whether batch
+      evidence helps reviewers recover such errors when only 40 of 200 records can be checked. We
+      rotate one rating field in public VideoFeedback data, preserving its histogram. Across 200 paired
+      splits, rotating all 100 records in one batch yields 28.245 repaired values on average with RFPerm,
+      19.380 with equal quotas and 31.300 with unrestricted residual ranking. At half rotation, RFPerm
+      recovers 19.285 values against 18.710 for unrestricted ranking. Extra repairs sometimes worsen
+      held-out predictions. Clean pairs trigger at least one alert in 13/200 splits (6.5%, above the 5%
+      target). These results support testing a review policy against its actual allocation constraints
+      before using it to update a model.
+
+
+1 What can a reviewer actually correct?
+Suppose a scoring service stores several judgments per video. After a join, the temporal-consistency
+column still has the right length, range and frequency table. A misplaced score may nevertheless
+disagree with the other judgments for the receiving clip. We ask whether that disagreement is
+concentrated enough in a batch to justify transferring review slots to it.
+Start with the record key
+We use the 680 annotated test records of VideoFeedback [1] as an audit population. The source
+contains 87 IDs beginning with zero and 20 IDs containing nonnumeric characters. We require
+unique seven-character strings. Converting them to integers risks losing identity. A production join
+should also carry the rendition, annotation version and criterion. A clip-level judgment cannot certify
+a newly edited segment.
+Table 1. From source records to disjoint roles in one replay
+
+Record check                                   Count             Role after cleaning                        Count
+Original records                                  680            Forest fitting                            270
+Empty normalized prompt                             4            Clean reference                           100
+Invalid or missing scores                           0            Pending batches A and B             100 + 100
+Additional rows for repeated prompts                6            Untouched evaluation                      100
+Retained records                                  670            Total per split                             670
+We normalize Unicode with NFKC, fold case and collapse whitespace. Among rows with all five integer
+ratings in 1:4, we retain the lexicographically first ID per nonempty prompt. This limits exact prompt overlap.
+Multiple videos for a prompt can still be legitimate.
+
+
+
+
+                                                        1
+RFPerm / Label quality                                                                           Heqiao
+
+2 How RFPerm changes a review queue
+Step 1. Freeze the score and introduce one join fault
+Let Yi be the archived temporal-consistency rating. The other four human ratings form Xi (visual
+quality, dynamic degree, text–video alignment and factual consistency). We fit a regression forest
+on the fitting block alone. It has 150 trees, two candidate variables per split, bootstrap fraction 0.8,
+                            √
+minimum node size round( nfit /2) and forest seed 3451. Keep this predictor fb fixed for screening.
+For each split seed from 2451 through 2650 we select a random ordering of A. Rotate the scores of
+the first m ∈ {0, 20, 50, 100} rows in a single cycle, leaving B untouched. Let π(i) be the donor row
+and Yei = Yπ(i) . For all m, the multiset of scores stays exactly the same. The review score is the
+squared residual Li = (Yei − fb(Xi ))2 . Only the evaluator knows the donor key and original value.
+Step 2. Test batches before reallocating reviews
+For g ∈ {A, B} compare the batch mean loss with the same clean reference R. With B0 = 1,999
+random reassignments of the pooled losses, use the upper tail [2,3],
+                                                          PB0     (b)
+                                                     1+    b=1 1{Dg ≥ Dg }
+                          Dg = Lg − LR ,      pg =                           .
+                                                                B0 + 1
+The package function RFPerm::permTest returns the observed difference in this direction and its
+simulated differences in the reverse direction. Our wrapper negates the simulated differences and
+counts ties within 10−12 . It checks tied inputs and an unequal-size example against the same random
+assignments. The complete permrf entry point is also run as a software check. The wrapper alone
+supplies the two decision p-values.
+Under exchangeability of clean losses conditional on the fitted model, a cutoff of 0.025 per batch
+targets a familywise level of 0.05 by the union bound. Sharing a reference can correlate the tests.
+This design gives no guarantee for a sequence of dependent production batches.
+Step 3. Lock 40 reviews, then reveal the archived mapping
+Let ag = 1{pg ≤ 0.025}. Assign kA = 20 + 10(aA − aB ) and kB = 40 − kA . Rank each queue by
+decreasing Li with shared random tie breaks. We compare this rule with equal random sampling,
+equal quotas ranked by loss, the pooled top 40 and a pooled rule with a minimum of ten per batch.
+The last rule clips the pooled count for A to [10, 30] and fills each batch in rank order. It maximizes
+selected residual mass subject to the same minimum coverage.
+For a locked set S, two counts distinguish a broken link from a repaired value,
+                            X                            X
+                     J(S) =     1{π(i) ̸= i},    C(S) =      1{Yei ̸= Yi } ≤ J(S).
+                             i∈S                           i∈S
+
+The replay assumes a perfect lookup of the archived value for reviewed records. Reviewers in practice
+can abstain or disagree. No source label is declared incorrect by the test.
+
+
+
+
+                                                   2
+RFPerm / Label quality                                                                                    Heqiao
+
+3 Which policy finds more misplaced scores?
+Table 2. Alerts and actual transfers in 200 paired splits per condition
+
+Rotated in A            A alerts           B alerts             Either alerts           A alone           B alone
+             0                 7                 7                        13                   6               6
+            20                68                 7                        68                  61               0
+            50               190                 7                       190                 183               0
+           100               200                 7                       200                 193               0
+Only a single alert moves ten reviews. Joint alerts leave the allocation at 20 per batch. B stays clean under
+every rotation and reuses the same reference and draws within a split.
+Clean control. At m = 0, 13/200 pairs (6.5%) had an alert, above the nominal 5% target.
+The cutoff was fixed throughout. RFPerm changed quotas in 12/200 clean splits, versus 170/200 for
+the pooled rule with a floor. The mean number of transferred reviews was 0.60 versus 2.30. A change
+in allocation may carry a staffing cost even if total review time stays fixed.
+Table 3. Mean repaired values per 40 reviews
+
+Rotated          Changed              Random           Equal             RFPerm              Pooled         Floor
+      0              0.000              0.000           0.000               0.000             0.000         0.000
+     20             13.535              2.685           7.630               8.015             8.055         8.055
+     50             33.870              6.755          15.650              19.285            18.710        18.645
+    100             68.120             13.695          19.380              28.245            31.300        28.515
+Changed counts the recoverable values among all 200 pending rows. The five right columns report reviews
+that restore a different value. Random and Equal both enforce 20 per batch.
+Partial rotation. When half of A is displaced, RFPerm recovers 3.635 more values than equal
+quotas and 0.640 more than the pooled rule with a floor. At m = 20 the gain over equal quotas
+shrinks to 0.385. The test sometimes misses a small affected subset because its signal is diluted in a
+batch average.
+Full rotation. Of 68.120 changed values per split, RFPerm restores 28.245 (41.5%). It reviews
+29.650 rows with incorrect ownership, including 1.405 with unchanged values. With every row in A
+displaced, sending over 30 reviews there becomes attractive. Unrestricted pooling can do that. Even
+with the floor, the simple rule wins by 0.270 repairs per split.
+Table 4. RFPerm minus each alternative at full rotation
+Comparator              Net repairs             Wins              Ties              Losses            MSE benefit
+random                        2910               200                 0                  0                 0.01402
+balanced                      1773               193                 7                  0                 0.00442
+floor                          -54                 6               187                  7                -0.00021
+pooled                        -611                 6                20                174                -0.00092
+Net repairs sum paired differences over 200 replays. Wins, ties and losses refer to repairs. MSE benefit is the
+comparator’s mean held-out error minus the RFPerm policy’s error. Splits reuse videos. The totals describe
+repeated decisions, not distinct repaired videos.
+
+
+
+
+                                                       3
+RFPerm / Label quality                                                                                     Heqiao
+
+4 Do the recovered labels improve the next fit?
+Restore reviewed scores and leave all other scores as received. Refit the same forest on the original
+270 fitting rows and all 200 pending rows. Evaluate on the 100 untouched records of that split. The
+reference set stays out of retraining. We fit two controls with all pending scores either intact or left
+as received.
+Table 5. Held-out mean squared error in rating units squared
+
+Rotated           No repair          Random              Equal          RFPerm             Pooled            Floor
+         0           0.3615             0.3615          0.3615             0.3615          0.3615           0.3615
+        20           0.3642             0.3638          0.3621             0.3621          0.3620           0.3620
+        50           0.3711             0.3689          0.3639             0.3633          0.3631           0.3631
+       100           0.3882             0.3812          0.3716             0.3672          0.3662           0.3670
+The fit using intact scores gives 0.3615 on average. All models use the same features, forest seed and evaluation
+records within a split. Lower values indicate better predictions.
+At full rotation, RFPerm moves the mean error from 0.3882 to 0.3672, compared with 0.3716 for
+equal quotas. In 193 splits the test-guided policy repairs more values than equal quotas. Of these,
+138 yield lower held-out error and 55 yield higher error. More repairs therefore give an imperfect
+signal for deciding when to retrain.
+Table 6. Two full-rotation replays where extra repairs have different effects
+
+Seed             Equal repairs               RFPerm repairs               Equal MSE                 RFPerm MSE
+2451                          18                            28                  0.4521                      0.4394
+2453                          20                            30                  0.4336                      0.4377
+We show the first seed in each direction among splits with more RFPerm repairs. Frequencies are given above.
+
+A decision rule for a data team
+If one extra restored score is worth v and moving a review between queues costs c, the full-rotation
+comparison with equal quotas gives an average incremental value of 8.865v − 9.65c per replay before
+computation and verification overhead. This scenario breaks even at c/v ≈ 0.919. On clean pairs the
+same rule costs 0.60c and restores no values. A team can weight both cases by its own fault rate.
+For video, audit once the criterion-level ratings arrive. Retain the original key, proposed donor,
+reviewer decision and correction version. Route unresolved links to a second reviewer. For a decision
+between further supervised fine-tuning and a preference-based update, first compare both on the
+same cleaned prompts, with matched resources and fresh blinded preferences. Live video quality and
+the return from switching training algorithms remain unmeasured.
+Sources and reproducibility
+[1] X. He et al. (2024). VideoScore. VideoFeedback, annotated test split, revision 4557cb71.
+[2] H. Ruan and L. Mentch. RFPerm 0.1.0, R package, commit f6ad4b8e. See the experiment directory for replay files.
+[3] B. Phipson and G. K. Smyth (2010). Permutation P-values Should Never Be Zero. Stat. Appl. Genet. Mol. Biol.
+9(1), Article 39.
+
+
+
+
+                                                        4
+

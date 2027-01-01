@@ -1,0 +1,11 @@
+{
+  "raw": 680,
+  "nonnumeric": 20,
+  "leading_zero": 87,
+  "missing_prompt": 4,
+  "invalid": 0,
+  "duplicate_prompt": 6,
+  "kept": 670,
+  "input_sha256": "028fccd2aa6aa02f3938ff547d617eb23de01d8c9cb734a8bf1b79d4dc2959bb",
+  "derived_sha256": "5de35e6ddad80869472c7db973ca49d32763b133d912405bb7da6ff0c9da8cd2"
+}

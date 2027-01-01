@@ -1,0 +1,180 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.94in,top=0.90in,bottom=0.92in,headheight=14pt,headsep=15pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,graphicx}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{22,55,75}
+\definecolor{teal}{RGB}{0,104,100}
+\definecolor{warning}{RGB}{158,51,40}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=ink,citecolor=teal,pdftitle={When Does Batch Testing Improve Label Cleaning?},pdfauthor={Heqiao}]{hyperref}
+\input{flow.tex}
+\input{values.tex}
+\input{examples.tex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{RFPerm \enspace / \enspace Label quality}}
+\fancyhead[R]{\small\textcolor{ink}{Heqiao}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 0.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\renewcommand{\arraystretch}{1.10}
+\newcommand{\topic}[1]{\par\addvspace{5pt}{\color{ink}\large\bfseries #1\par}\nobreak}
+\newcommand{\subtopic}[1]{\par\addvspace{3pt}{\color{teal}\bfseries #1\par}\nobreak}
+\newcommand{\tabhead}[1]{\par\addvspace{3pt}\noindent{\small\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\tnote}[1]{{\small #1\par}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\red}[1]{\textcolor{warning}{\textbf{#1}}}
+\newcommand{\repo}{\href{https://github.com/ruanhq-StatsML/RFPerm/tree/experiment/rfperm-clean-audit-20270101/clean-audit}{experiment directory}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}When Does Batch Testing Improve\\[3pt] Label Cleaning?}\\[5pt]
+{\large A fixed-budget audit of video ratings with RFPerm}\\[6pt]
+{\large Heqiao}
+\end{center}
+\vspace{-5pt}
+\begin{quotation}\small\noindent
+\textbf{Abstract.}
+A video can carry a valid score that belongs to a different clip. We test whether batch evidence helps reviewers recover such errors when only 40 of 200 records can be checked. We rotate one rating field in public VideoFeedback data, preserving its histogram. Across 200 paired splits, rotating all 100 records in one batch yields \GateFull{} repaired values on average with RFPerm, \BaseFull{} with equal quotas and \PoolFull{} with unrestricted residual ranking. At half rotation, RFPerm recovers \GateHalf{} values against \HalfPool{} for unrestricted ranking. Extra repairs sometimes worsen held-out predictions. Clean pairs trigger at least one alert in \Nnull/200 splits (\RateNull\%, above the 5\% target). These results support testing a review policy against its actual allocation constraints before using it to update a model.
+\end{quotation}
+\vspace{-5pt}
+\topic{1 \enspace What can a reviewer actually correct?}
+Suppose a scoring service stores several judgments per video. After a join, the temporal-consistency column still has the right length, range and frequency table. A misplaced score may nevertheless disagree with the other judgments for the receiving clip. We ask whether that disagreement is concentrated enough in a batch to justify transferring review slots to it.
+
+\subtopic{Start with the record key}
+We use the 680 annotated test records of VideoFeedback [1] as an audit population. The source contains \Nzero{} IDs beginning with zero and \Nletters{} IDs containing nonnumeric characters. We require unique seven-character strings. Converting them to integers risks losing identity. A production join should also carry the rendition, annotation version and criterion. A clip-level judgment cannot certify a newly edited segment.
+
+\tabhead{Table 1. From source records to disjoint roles in one replay}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{\qquad}lr@{}}
+\toprule
+Record check & Count & Role after cleaning & Count\\
+\midrule
+Original records & 680 & Forest fitting & \Nfit\\
+Empty normalized prompt & \Nblank & Clean reference & 100\\
+Invalid or missing scores & \Ninvalid & Pending batches A and B & $100+100$\\
+Additional rows for repeated prompts & \Ndup & Untouched evaluation & 100\\
+\midrule
+Retained records & \textbf{\Nkeep} & Total per split & \textbf{\Nkeep}\\
+\bottomrule
+\end{tabular*}\par}
+\tnote{We normalize Unicode with NFKC, fold case and collapse whitespace. Among rows with all five integer ratings in $1{:}4$, we retain the lexicographically first ID per nonempty prompt. This limits exact prompt overlap. Multiple videos for a prompt can still be legitimate.}
+\newpage
+\topic{2 \enspace How RFPerm changes a review queue}
+\subtopic{Step 1. Freeze the score and introduce one join fault}
+Let $Y_i$ be the archived temporal-consistency rating. The other four human ratings form $X_i$ (visual quality, dynamic degree, text--video alignment and factual consistency). We fit a regression forest on the fitting block alone. It has 150 trees, two candidate variables per split, bootstrap fraction 0.8, minimum node size $\operatorname{round}(\sqrt{n_{\rm fit}}/2)$ and forest seed 3451. Keep this predictor $\widehat f$ fixed for screening.
+
+For each split seed from 2451 through 2650 we select a random ordering of A. Rotate the scores of the first $m\in\{0,20,50,100\}$ rows in a single cycle, leaving B untouched. Let $\pi(i)$ be the donor row and $\widetilde Y_i=Y_{\pi(i)}$. For all $m$, the multiset of scores stays exactly the same. The review score is the squared residual $L_i=(\widetilde Y_i-\widehat f(X_i))^2$. Only the evaluator knows the donor key and original value.
+
+\subtopic{Step 2. Test batches before reallocating reviews}
+For $g\in\{A,B\}$ compare the batch mean loss with the same clean reference $R$. With $B_0=1{,}999$ random reassignments of the pooled losses, use the upper tail [2,3],
+\[
+ D_g=\overline L_g-\overline L_R,\qquad
+ p_g=\frac{1+\sum_{b=1}^{B_0}{\bf1}\{D_g^{(b)}\ge D_g\}}{B_0+1}.
+\]
+The package function \code{RFPerm::permTest\_} returns the observed difference in this direction and its simulated differences in the reverse direction. Our wrapper negates the simulated differences and counts ties within $10^{-12}$. It checks tied inputs and an unequal-size example against the same random assignments. The complete \code{permrf} entry point is also run as a software check. The wrapper alone supplies the two decision $p$-values.
+
+Under exchangeability of clean losses conditional on the fitted model, a cutoff of 0.025 per batch targets a familywise level of 0.05 by the union bound. Sharing a reference can correlate the tests. This design gives no guarantee for a sequence of dependent production batches.
+
+\subtopic{Step 3. Lock 40 reviews, then reveal the archived mapping}
+Let $a_g={\bf1}\{p_g\leq0.025\}$. Assign $k_A=20+10(a_A-a_B)$ and $k_B=40-k_A$. Rank each queue by decreasing $L_i$ with shared random tie breaks. We compare this rule with equal random sampling, equal quotas ranked by loss, the pooled top 40 and a pooled rule with a minimum of ten per batch. The last rule clips the pooled count for A to $[10,30]$ and fills each batch in rank order. It maximizes selected residual mass subject to the same minimum coverage.
+
+For a locked set $S$, two counts distinguish a broken link from a repaired value,
+\[
+ J(S)=\sum_{i\in S}{\bf1}\{\pi(i)\ne i\},\qquad
+ C(S)=\sum_{i\in S}{\bf1}\{\widetilde Y_i\ne Y_i\}\leq J(S).
+\]
+The replay assumes a perfect lookup of the archived value for reviewed records. Reviewers in practice can abstain or disagree. No source label is declared incorrect by the test.
+\newpage
+\topic{3 \enspace Which policy finds more misplaced scores?}
+\tabhead{Table 2. Alerts and actual transfers in 200 paired splits per condition}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Rotated in A & A alerts & B alerts & Either alerts & A alone & B alone\\
+\midrule
+\HitZero
+\HitLight
+\HitHalf
+\HitFull
+\bottomrule
+\end{tabular*}\par}
+\tnote{Only a single alert moves ten reviews. Joint alerts leave the allocation at 20 per batch. B stays clean under every rotation and reuses the same reference and draws within a split.}
+
+\textbf{Clean control.} At $m=0$, \red{\Nnull/200 pairs (\RateNull\%) had an alert}, above the nominal 5\% target. The cutoff was fixed throughout. RFPerm changed quotas in \GateMoves/200 clean splits, versus \FloorMoves/200 for the pooled rule with a floor. The mean number of transferred reviews was \GateSlots{} versus \FloorSlots. A change in allocation may carry a staffing cost even if total review time stays fixed.
+
+\tabhead{Table 3. Mean repaired values per 40 reviews}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+Rotated & Changed & Random & Equal & RFPerm & Pooled & Floor\\
+\midrule
+\RowZero
+\RowLight
+\RowHalf
+\RowFull
+\bottomrule
+\end{tabular*}\par}
+\tnote{Changed counts the recoverable values among all 200 pending rows. The five right columns report reviews that restore a different value. Random and Equal both enforce 20 per batch.}
+
+\textbf{Partial rotation.} When half of A is displaced, RFPerm recovers \DHalf{} more values than equal quotas and \HalfGain{} more than the pooled rule with a floor. At $m=20$ the gain over equal quotas shrinks to \DLight. The test sometimes misses a small affected subset because its signal is diluted in a batch average.
+
+\textbf{Full rotation.} Of \NewLabels{} changed values per split, RFPerm restores \GateFull{} (\PctRestored\%). It reviews \OwnerFull{} rows with incorrect ownership, including \Unchanged{} with unchanged values. With every row in A displaced, sending over 30 reviews there becomes attractive. Unrestricted pooling can do that. Even with the floor, the simple rule wins by \FloorLead{} repairs per split.
+
+\tabhead{Table 4. RFPerm minus each alternative at full rotation}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Comparator & Net repairs & Wins & Ties & Losses & MSE benefit\\
+\midrule
+\PairRandom
+\PairEqual
+\PairFloor
+\PairPool
+\bottomrule
+\end{tabular*}\par}
+\tnote{Net repairs sum paired differences over 200 replays. Wins, ties and losses refer to repairs. MSE benefit is the comparator's mean held-out error minus the RFPerm policy's error. Splits reuse videos. The totals describe repeated decisions, not distinct repaired videos.}
+\newpage
+\topic{4 \enspace Do the recovered labels improve the next fit?}
+Restore reviewed scores and leave all other scores as received. Refit the same forest on the original \Nfit{} fitting rows and all 200 pending rows. Evaluate on the 100 untouched records of that split. The reference set stays out of retraining. We fit two controls with all pending scores either intact or left as received.
+
+\tabhead{Table 5. Held-out mean squared error in rating units squared}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+Rotated & No repair & Random & Equal & RFPerm & Pooled & Floor\\
+\midrule
+\RiskZero
+\RiskLight
+\RiskHalf
+\RiskFull
+\bottomrule
+\end{tabular*}\par}
+\tnote{The fit using intact scores gives \CleanMSE{} on average. All models use the same features, forest seed and evaluation records within a split. Lower values indicate better predictions.}
+
+At full rotation, RFPerm moves the mean error from \BeforeMSE{} to \AfterMSE{}, compared with \EqualMSE{} for equal quotas. In \More{} splits the test-guided policy repairs more values than equal quotas. Of these, \Better{} yield lower held-out error and \Worse{} yield higher error. More repairs therefore give an imperfect signal for deciding when to retrain.
+
+\tabhead{Table 6. Two full-rotation replays where extra repairs have different effects}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Seed & Equal repairs & RFPerm repairs & Equal MSE & RFPerm MSE\\
+\midrule
+\ExampleRows
+\bottomrule
+\end{tabular*}\par}
+\tnote{We show the first seed in each direction among splits with more RFPerm repairs. Frequencies are given above.}
+
+\subtopic{A decision rule for a data team}
+If one extra restored score is worth $v$ and moving a review between queues costs $c$, the full-rotation comparison with equal quotas gives an average incremental value of $\DFull v-\FullSlots c$ per replay before computation and verification overhead. This scenario breaks even at $c/v\approx\BreakEven$. On clean pairs the same rule costs $\GateSlots c$ and restores no values. A team can weight both cases by its own fault rate.
+
+For video, audit once the criterion-level ratings arrive. Retain the original key, proposed donor, reviewer decision and correction version. Route unresolved links to a second reviewer. For a decision between further supervised fine-tuning and a preference-based update, first compare both on the same cleaned prompts, with matched resources and fresh blinded preferences. Live video quality and the return from switching training algorithms remain unmeasured.
+
+\subtopic{Sources and reproducibility}
+{\footnotesize
+[1] X. He et al. (2024). \href{https://arxiv.org/abs/2406.15252}{VideoScore}. \href{https://huggingface.co/datasets/TIGER-Lab/VideoFeedback/tree/4557cb71595098e68790bb35253225c2fe797dcf/annotated}{VideoFeedback, annotated test split, revision 4557cb71}.\\[1pt]
+{}[2] H. Ruan and L. Mentch. \href{https://github.com/ruanhq-StatsML/RFPerm/tree/f6ad4b8e11068354a0eeafb8e334dae39ac832ca/R}{RFPerm 0.1.0}, R package, commit f6ad4b8e. See the \repo{} for replay files.\\[1pt]
+{}[3] B. Phipson and G. K. Smyth (2010). \href{https://doi.org/10.2202/1544-6115.1585}{Permutation P-values Should Never Be Zero}. \emph{Stat. Appl. Genet. Mol. Biol.} 9(1), Article 39.\par}
+\end{document}
