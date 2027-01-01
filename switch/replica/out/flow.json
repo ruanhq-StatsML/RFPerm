@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "train_rows": 92858,
+    "validation_rows": 86086,
+    "train_groups": 14766,
+    "train_skip_length_or_tie": 647,
+    "train_skip_overlap": 5,
+    "train_kept": 5760,
+    "valid1_groups": 1911,
+    "valid1_skip_length_or_tie": 40,
+    "valid1_skip_overlap": 1,
+    "valid1_kept": 1200,
+    "valid2_groups": 4307,
+    "valid2_skip_length_or_tie": 134,
+    "valid2_skip_overlap": 5,
+    "original_heldout_skipped": 2400,
+    "valid2_kept": 1400
+  },
+  "roles": {
+    "rm": 4096,
+    "ref": 512,
+    "stream": 1152,
+    "dev": 1200,
+    "test": 1400
+  },
+  "seed": 2451,
+  "checkpoints": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "block": 128,
+  "prompt_tokens": 64,
+  "response_tokens": 16
+}

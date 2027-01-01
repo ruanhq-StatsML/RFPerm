@@ -1,0 +1,17 @@
+{
+  "first_eligible": {
+    "generation": null,
+    "choice": null
+  },
+  "crit": 2.734368786533176,
+  "margin": 0.01,
+  "planned_tests": 16,
+  "generation_nll_tolerance": 0.05,
+  "seeds": [
+    2451,
+    2452,
+    2453
+  ],
+  "model": "EleutherAI/pythia-14m",
+  "revision": "cf967c0a9a04383db6f7b1108d86b2962634b4ac"
+}
