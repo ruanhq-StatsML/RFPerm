@@ -55,7 +55,7 @@ for(i in seq_len(nrow(examples))){
   r <- examples[i,]
   ex <- c(ex,sprintf("%d & %d & %d & %.4f & %.4f \\\\",r$seed,r$equal_n,r$gate_n,r$equal_mse,r$gate_mse))
 }
-writeLines(ex,"results/examples.tex")
+writeLines(paste0("\\newcommand{\\ExampleRows}{",paste(ex,collapse=" "),"}"),"results/examples.tex")
 
 # Count changes to a balanced allocation, including under an unaltered join.
 moves <- aggregate(cbind(any_move=as.integer(tr$allocatedA!=20),break_even_slots=abs(tr$allocatedA-20)),
@@ -77,3 +77,9 @@ for(n in unique(tr$method)){
     all(colSums(i*matrix(L$sorted_row!=L$source_row,nrow=200))==idx$wrong_owner))
 }
 cat('Verified all 160000 ledger entries against each policy.\n')
+
+def("HalfPool",sprintf("%.3f",mean(byarm(50,"pooled")$restored)))
+def("HalfGain",sprintf("%.3f",mean(byarm(50,"RFPerm")$restored-byarm(50,"floor")$restored)))
+def("FloorLead",sprintf("%.3f",mean(byarm(100,"floor")$restored-byarm(100,"RFPerm")$restored)))
+def("FullSlots",sprintf("%.2f",t$reviews_shifted/200))
+def("BreakEven",sprintf("%.3f",t$net/t$reviews_shifted))
