@@ -75,7 +75,12 @@ write('checkpoint',summaryrows)
 def details(d):
     orig=get(d,'test');D=get(d,'dev');A=get(d,'rfperm')
     out=[]
-    for x,y,a in zip(orig,D,A):
+    key=lambda r:(r['key'],r['task'],r['checkpoint'])
+    dmap={key(r):r for r in D}
+    amap={key(r):r for r in A}
+    assert len(dmap)==len(D)==len(orig)==len(amap)==len(A)
+    for x in orig:
+        y=dmap[key(x)];a=amap[key(x)]
         assert all(x[k]==y[k]==a[k] for k in ['key','task','checkpoint'])
         out.append({**x,'dev_gain':y['delta'],'dev_pass':y['eligible'],'rfperm_p':a['p'],'rfperm_flag':a['flag']})
     return out
