@@ -111,7 +111,7 @@ say('CACHE READY',feat.shape)
 mu=feat[rng['rm']].mean((0,1));sd=feat[rng['rm']].std((0,1)).clamp_min(.0001)
 def standard(x):return ((x-mu)/sd).clamp(-6,6)
 X=standard(feat)
-# Bradley-Terry reward, linear shared scalar scorer, AdamW with a fixed L2 penalty.
+# Bradley-Terry reward, linear shared scalar scorer, Adam with a fixed L2 penalty.
 def model(): 
     z=t.nn.Linear(131,1,bias=False); t.nn.init.zeros_(z.weight);return z
 rm=model()
