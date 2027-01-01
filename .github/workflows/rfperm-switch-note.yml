@@ -1,0 +1,72 @@
+name: RFPerm switch note
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-switch-note.yml'
+      - 'switch/paper/Switch.tex'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build from the verified public experiment
+        run: |
+          set -euo pipefail
+          cd switch/out
+          sha256sum -c SHA256SUMS
+          cd ../paper
+          export DEBIAN_FRONTEND=noninteractive
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends -y texlive-latex-base texlive-latex-recommended poppler-utils >/tmp/tex.log
+          pdflatex -halt-on-error -interaction=nonstopmode Switch.tex > latex.txt || { tail -40 latex.txt; exit 1; }
+          pdflatex -halt-on-error -interaction=nonstopmode Switch.tex > latex.txt
+          pdfinfo Switch.pdf | grep Pages
+          grep -E 'Overfull|undefined references' Switch.log || true
+          pdftotext -layout Switch.pdf Switch.txt
+          mkdir -p preview
+          pdftoppm -scale-to 870 -png Switch.pdf preview/p
+          sha256sum Switch.tex Switch.pdf Switch.txt > SHA256SUMS
+          rm -f *.aux *.out *.log latex.txt
+      - name: Verified results
+        if: hashFiles('switch/paper/SHA256SUMS') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFPerm-Switch-Note
+          path: switch/paper/
+          retention-days: 1
+          if-no-files-found: error
+
+  save:
+    needs: verify
+    if: github.ref == 'refs/heads/experiment/rfperm-clean-audit-20270101' && github.repository == 'ruanhq-StatsML/RFPerm'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: RFPerm-Switch-Note
+          path: switch/paper/
+      - name: Save only public results to the audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/rfperm-clean-audit-20270101
+          cd switch/paper
+          sha256sum -c SHA256SUMS
+          git add -f -- Switch.pdf Switch.txt preview/p-*.png SHA256SUMS
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Save verified PDF and previews of the training decision note'
+          git push origin HEAD:refs/heads/experiment/rfperm-clean-audit-20270101
