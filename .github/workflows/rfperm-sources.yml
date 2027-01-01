@@ -1,0 +1,21 @@
+name: RFPerm source checks
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-sources.yml'
+      - 'switch/panel/inventory.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify data source schema
+        run: |
+          python -m pip -q install pyarrow==19.0.1 numpy==2.2.5
+          python -u switch/panel/inventory.py
