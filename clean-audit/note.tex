@@ -8,6 +8,7 @@
 \usepackage[colorlinks=true,urlcolor=teal,linkcolor=ink,citecolor=teal,pdftitle={When Does Batch Testing Improve Label Cleaning?},pdfauthor={Heqiao}]{hyperref}
 \input{flow.tex}
 \input{values.tex}
+\input{examples.tex}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{ink}{RFPerm \enspace / \enspace Label quality}}
 \fancyhead[R]{\small\textcolor{ink}{Heqiao}}
@@ -36,7 +37,7 @@
 \vspace{-5pt}
 \begin{quotation}\small\noindent
 \textbf{Abstract.}
-A video can carry a valid score that belongs to a different clip. We test whether batch evidence helps reviewers recover such errors when only 40 of 200 records can be checked. We rotate one rating field in public VideoFeedback data, preserving its histogram. Across 200 paired splits, rotating all 100 records in one batch yields \GateFull{} repaired values on average with RFPerm, \BaseFull{} with equal quotas and \PoolFull{} with unrestricted residual ranking. At half rotation, RFPerm recovers \GateHalf{} values against 18.710 for unrestricted ranking. Extra repairs sometimes worsen held-out predictions. Clean pairs trigger at least one alert in \Nnull/200 splits (\RateNull\%, above the 5\% target). These results support testing a review policy against its actual allocation constraints before using it to update a model.
+A video can carry a valid score that belongs to a different clip. We test whether batch evidence helps reviewers recover such errors when only 40 of 200 records can be checked. We rotate one rating field in public VideoFeedback data, preserving its histogram. Across 200 paired splits, rotating all 100 records in one batch yields \GateFull{} repaired values on average with RFPerm, \BaseFull{} with equal quotas and \PoolFull{} with unrestricted residual ranking. At half rotation, RFPerm recovers \GateHalf{} values against \HalfPool{} for unrestricted ranking. Extra repairs sometimes worsen held-out predictions. Clean pairs trigger at least one alert in \Nnull/200 splits (\RateNull\%, above the 5\% target). These results support testing a review policy against its actual allocation constraints before using it to update a model.
 \end{quotation}
 \vspace{-5pt}
 \topic{1 \enspace What can a reviewer actually correct?}
@@ -118,9 +119,9 @@ Rotated & Changed & Random & Equal & RFPerm & Pooled & Floor\\
 \end{tabular*}\par}
 \tnote{Changed counts the recoverable values among all 200 pending rows. The five right columns report reviews that restore a different value. Random and Equal both enforce 20 per batch.}
 
-\textbf{Partial rotation.} When half of A is displaced, RFPerm recovers \DHalf{} more values than equal quotas and 0.640 more than the pooled rule with a floor. At $m=20$ the gain over equal quotas shrinks to \DLight. The test sometimes misses a small affected subset because its signal is diluted in a batch average.
+\textbf{Partial rotation.} When half of A is displaced, RFPerm recovers \DHalf{} more values than equal quotas and \HalfGain{} more than the pooled rule with a floor. At $m=20$ the gain over equal quotas shrinks to \DLight. The test sometimes misses a small affected subset because its signal is diluted in a batch average.
 
-\textbf{Full rotation.} Of \NewLabels{} changed values per split, RFPerm restores \GateFull{} (\PctRestored\%). It reviews \OwnerFull{} rows with incorrect ownership, including \Unchanged{} with unchanged values. With every row in A displaced, sending over 30 reviews there becomes attractive. Unrestricted pooling can do that. Even with the floor, the simple rule wins by 0.270 repairs per split.
+\textbf{Full rotation.} Of \NewLabels{} changed values per split, RFPerm restores \GateFull{} (\PctRestored\%). It reviews \OwnerFull{} rows with incorrect ownership, including \Unchanged{} with unchanged values. With every row in A displaced, sending over 30 reviews there becomes attractive. Unrestricted pooling can do that. Even with the floor, the simple rule wins by \FloorLead{} repairs per split.
 
 \tabhead{Table 4. RFPerm minus each alternative at full rotation}
 {\small\centering
@@ -137,7 +138,7 @@ Comparator & Net repairs & Wins & Ties & Losses & MSE benefit\\
 \tnote{Net repairs sum paired differences over 200 replays. Wins, ties and losses refer to repairs. MSE benefit is the comparator's mean held-out error minus the RFPerm policy's error. Splits reuse videos. The totals describe repeated decisions, not distinct repaired videos.}
 \newpage
 \topic{4 \enspace Do the recovered labels improve the next fit?}
-For every policy, restore the reviewed scores and retain all other pending scores as received. Refit the same forest on the original \Nfit{} fitting rows and all 200 pending rows. Evaluate on the 100 untouched records of that split. The reference set stays out of retraining. We fit two controls with all pending scores either intact or left as received.
+Restore reviewed scores and leave all other scores as received. Refit the same forest on the original \Nfit{} fitting rows and all 200 pending rows. Evaluate on the 100 untouched records of that split. The reference set stays out of retraining. We fit two controls with all pending scores either intact or left as received.
 
 \tabhead{Table 5. Held-out mean squared error in rating units squared}
 {\small\centering
@@ -153,7 +154,7 @@ Rotated & No repair & Random & Equal & RFPerm & Pooled & Floor\\
 \end{tabular*}\par}
 \tnote{The fit using intact scores gives \CleanMSE{} on average. All models use the same features, forest seed and evaluation records within a split. Lower values indicate better predictions.}
 
-At full rotation, RFPerm moves the mean error from \BeforeMSE{} to \AfterMSE{}, compared with \EqualMSE{} for equal quotas. In \More{} splits the test-guided policy repairs more values than equal quotas. Of these, \Better{} yield lower held-out error and \Worse{} yield higher error. The gain in label recovery is consistent with a smaller average prediction error, yet the two criteria can disagree on individual updates.
+At full rotation, RFPerm moves the mean error from \BeforeMSE{} to \AfterMSE{}, compared with \EqualMSE{} for equal quotas. In \More{} splits the test-guided policy repairs more values than equal quotas. Of these, \Better{} yield lower held-out error and \Worse{} yield higher error. More repairs therefore give an imperfect signal for deciding when to retrain.
 
 \tabhead{Table 6. Two full-rotation replays where extra repairs have different effects}
 {\small\centering
@@ -161,15 +162,15 @@ At full rotation, RFPerm moves the mean error from \BeforeMSE{} to \AfterMSE{}, 
 \toprule
 Seed & Equal repairs & RFPerm repairs & Equal MSE & RFPerm MSE\\
 \midrule
-\input{examples.tex}
+\ExampleRows
 \bottomrule
 \end{tabular*}\par}
-\tnote{We show the first seed in each direction among splits with more RFPerm repairs. The examples illustrate the two directions. Frequencies are given above.}
+\tnote{We show the first seed in each direction among splits with more RFPerm repairs. Frequencies are given above.}
 
 \subtopic{A decision rule for a data team}
-If one extra restored score is worth $v$ and moving a review between queues costs $c$, the full-rotation comparison with equal quotas gives an average incremental value of $8.865v-9.65c$ per replay before computation and verification overhead. This scenario breaks even at $c/v\approx0.919$. The comparison changes with the rate and severity of faults. At zero rotation, moves consume resources without restoring a single value.
+If one extra restored score is worth $v$ and moving a review between queues costs $c$, the full-rotation comparison with equal quotas gives an average incremental value of $\DFull v-\FullSlots c$ per replay before computation and verification overhead. This scenario breaks even at $c/v\approx\BreakEven$. On clean pairs the same rule costs $\GateSlots c$ and restores no values. A team can weight both cases by its own fault rate.
 
-For generated video, run the audit after criterion-level ratings arrive. Retain the original key, proposed donor, reviewer decision and correction version. Route unresolved links to a second reviewer. For a decision between further supervised fine-tuning and a preference-based update, first compare both on the same cleaned prompts, with matched resources and fresh blinded preferences. This study measures neither live generation quality nor a return from changing the training algorithm.
+For video, audit once the criterion-level ratings arrive. Retain the original key, proposed donor, reviewer decision and correction version. Route unresolved links to a second reviewer. For a decision between further supervised fine-tuning and a preference-based update, first compare both on the same cleaned prompts, with matched resources and fresh blinded preferences. Live video quality and the return from switching training algorithms remain unmeasured.
 
 \subtopic{Sources and reproducibility}
 {\footnotesize
