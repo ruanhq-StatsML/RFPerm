@@ -35,6 +35,7 @@ if test -f study.R; then
   Rscript check.R
   if ! test -f note.tex; then exit 0; fi
   cp note.tex results/
+  cat results/examples.tex
   cd results
   pdflatex -interaction=nonstopmode -halt-on-error note.tex > build.log || { tail -65 build.log; exit 1; }
   pdflatex -interaction=nonstopmode -halt-on-error note.tex > build.log
