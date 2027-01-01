@@ -1,0 +1,722 @@
+[
+  {
+    "key": "math.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/math.stackexchange.com/train-00000-of-00019.parquet",
+    "size": 52377437,
+    "sha": "d0ee1cb89b5d19417676cb2e14ec118001409e7a24ac923f1aa919c3ce116e7d"
+  },
+  {
+    "key": "worldbuilding.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/worldbuilding.stackexchange.com/train-00000-of-00004.parquet",
+    "size": 50169233,
+    "sha": "3f4f3111aff5d2b2f62e2dec862214fe876fbd6709902f1859d431ead3eec959"
+  },
+  {
+    "key": "ux.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/ux.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 48740560,
+    "sha": "6b6d71e55510456884df1acd8f7f43728ecebc4615567a9ac46f9a95c07ed564"
+  },
+  {
+    "key": "scifi.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/scifi.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 46237431,
+    "sha": "628e557c150bde4f5470771dd2177d37b2ce49ce57977188baf68e99336f9ae6"
+  },
+  {
+    "key": "photo.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/photo.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 44923249,
+    "sha": "699ff2f994fc6674458fb44c35a34e33d785e979ee12237197bdb606238d8a1b"
+  },
+  {
+    "key": "music.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/music.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 44622626,
+    "sha": "4d8d7d5fafc2c7eb394faf2a59023cb305e20f0ae86af8d68de74936131696c0"
+  },
+  {
+    "key": "workplace.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/workplace.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 44236567,
+    "sha": "f27fba6a9d9b023486d7f31fc8a752e47f66086694224f4b7908db4d3ae22d08"
+  },
+  {
+    "key": "gamedev.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/gamedev.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 43867091,
+    "sha": "a390c0f2f4b9e6409042cad2a1766089bd5aa657b15517cdfd63cbefebedf735"
+  },
+  {
+    "key": "superuser.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/superuser.com/train-00000-of-00006.parquet",
+    "size": 43452147,
+    "sha": "022a2a4733615c93dccbaa2a33a88a35c5859c600af354c0e4babc9256ed400a"
+  },
+  {
+    "key": "mathoverflow.net",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/mathoverflow.net/train-00000-of-00003.parquet",
+    "size": 39380282,
+    "sha": "b5c7a78cedd199c0790ca4b9c8fe5a9f34b7865dc4786c6a64109773e8807f34"
+  },
+  {
+    "key": "travel.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/travel.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 37973697,
+    "sha": "a71ac453d0f0b64de2c59864f8943957ab1a84ab502328230766b4bf075428ba"
+  },
+  {
+    "key": "sharepoint.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/sharepoint.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 37401206,
+    "sha": "19ac14f1466e4e3aad31b3e2b5ef636b6b3eb03ff70271f0ae8aab64e12f789e"
+  },
+  {
+    "key": "puzzling.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/puzzling.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 36020842,
+    "sha": "5a0aff4d1cd8d7c55a6e4ade0c8fa19836167de46b490ae423e10c4a72c7d5a3"
+  },
+  {
+    "key": "academia.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/academia.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 35622451,
+    "sha": "7a21b3056b6e454de73ec27d331a641f57662a52e08a278ac302019c07d60de5"
+  },
+  {
+    "key": "writers.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/writers.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 34315186,
+    "sha": "0631742f4160f79a312c766c8a34166c617f137e4adcfec272819e77038b73c1"
+  },
+  {
+    "key": "apple.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/apple.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 33213487,
+    "sha": "1bbef57ad9d3a1aef7cedd1dffb85f3af861453cac0e90341d5d420cfc5bf3a5"
+  },
+  {
+    "key": "stats.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/stats.stackexchange.com/train-00000-of-00003.parquet",
+    "size": 32763843,
+    "sha": "a8a7527cbab97adee142269c3706a542188757173305fa0d56067ca9660ba2ee"
+  },
+  {
+    "key": "codegolf.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/codegolf.stackexchange.com/train-00000-of-00004.parquet",
+    "size": 31949004,
+    "sha": "a0c7ab3610261a95e3403b1a890496c9e1cec2a5cd2e065e93eb6c9dab8198ef"
+  },
+  {
+    "key": "gis.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/gis.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 31533522,
+    "sha": "85870e5152252f0d331ce71e2b15632e76191aa31e8205500cd4523aaf1d41fb"
+  },
+  {
+    "key": "cooking.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/cooking.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 30597785,
+    "sha": "92f037fb6ff4c75c216540959179b4680cfb719baeabd24108acbe469ee3308a"
+  },
+  {
+    "key": "ell.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/ell.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 30459365,
+    "sha": "e6a44233c6c74bb9ed2db6e66e01911aa1ec30d9ce64659e94a7e1307bf87311"
+  },
+  {
+    "key": "codereview.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/codereview.stackexchange.com/train-00000-of-00004.parquet",
+    "size": 29206706,
+    "sha": "2c59e53877d875f9929053797ec29c3dadc558916374e45794b5492af1986695"
+  },
+  {
+    "key": "buddhism.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/buddhism.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 28836412,
+    "sha": "63a89c35bc8981f826c4a385310b44d5731086341132e802f90843e5ad2bbc92"
+  },
+  {
+    "key": "law.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/law.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 26834136,
+    "sha": "59dd48f9c5815673abc48c1ffe93cb6fc63c2ef93267d47e1577840492e15f03"
+  },
+  {
+    "key": "blender.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/blender.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 25483696,
+    "sha": "da1c5e0063d1eb3d228f67207368c7e16929b407481a7c695e88159b7ce5ad32"
+  },
+  {
+    "key": "cs.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/cs.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 24218005,
+    "sha": "20d6b1da4e94afc0012d4ae44ff24451aaedae12cf972620e6391239702b96ab"
+  },
+  {
+    "key": "rus.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/rus.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 22939011,
+    "sha": "51a4d6da94b874db44ae49549f3ae8fc8ccdf3e80476f2f2a82ee084b63446ec"
+  },
+  {
+    "key": "parenting.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/parenting.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 21839361,
+    "sha": "d2578155daf8ce02fadfbed82b9facd5e6f745b13463e4b0296d628131bd57a6"
+  },
+  {
+    "key": "movies.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/movies.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 21311854,
+    "sha": "3b8e329fde9a44554d57597163e05cc656450ef3b455d9229102a43df99388d7"
+  },
+  {
+    "key": "android.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/android.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 20466349,
+    "sha": "4c4eaa25575675da80b93852d3506333d60539a59b150be42e1d14e9de7f74be"
+  },
+  {
+    "key": "hinduism.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/hinduism.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 19552136,
+    "sha": "51c3ce072461b069ce756ef0a0b814d5e59278100e72cc2b3f0038633de959c2"
+  },
+  {
+    "key": "interpersonal.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/interpersonal.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 17195332,
+    "sha": "890466703d2a46c1f9b372b8440d9c8dc6b944a3afa0ab8e4224e69055f83b95"
+  },
+  {
+    "key": "arduino.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/arduino.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 16792414,
+    "sha": "112dd53330f142728469be948ed63146bd3a3ead994ff0c0a517fb723ce3e31f"
+  },
+  {
+    "key": "skeptics.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/skeptics.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 15753525,
+    "sha": "47691148382c285da211b166bb3ad3aeda7bbb1c8bd12f7356b7ff41ef83aead"
+  },
+  {
+    "key": "islam.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/islam.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 15317202,
+    "sha": "4d1ffe9ced5e3936ce08e914615e051024f1c04ca48d9787299844e981c54475"
+  },
+  {
+    "key": "datascience.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/datascience.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 14882617,
+    "sha": "2b88a23f47308811862054f5841e1583b92552a894fdf907769fdf8eacc8c323"
+  },
+  {
+    "key": "boardgames.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/boardgames.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 13690793,
+    "sha": "5363364559242433d159e950cdd050a4d622ce1a0f110b31d64e22b178c130cf"
+  },
+  {
+    "key": "sqa.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/sqa.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 13029549,
+    "sha": "251da70479e6a57b00522dac47ff14aba96013ff63cd5b2bc3e7cf8b39d22ced"
+  },
+  {
+    "key": "webapps.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/webapps.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 12989163,
+    "sha": "8d6fc8a627290c887f3856f0300a5b278a17ea52ae9c7eb5c80d79808ada3c9e"
+  },
+  {
+    "key": "fitness.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/fitness.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 12393420,
+    "sha": "3d457225de5a52030f285d10a62a23cf34d66f07cedafc55dc4fc952f6a36daf"
+  },
+  {
+    "key": "sound.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/sound.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 12092769,
+    "sha": "bba398869f08cf2404a990427b3f38d41e9522bdadb1a0835abbd3875a06cce8"
+  },
+  {
+    "key": "quant.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/quant.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 11536811,
+    "sha": "4136005bd8a9a93e723610acdd1ea5eeffa04bd704b60c16ae130e5d40ba4cc4"
+  },
+  {
+    "key": "gardening.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/gardening.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 11228316,
+    "sha": "4418b1ec61bd412637334b25142cf90f453834b7fe36d8df6c76490ac83d581c"
+  },
+  {
+    "key": "linguistics.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/linguistics.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 10894252,
+    "sha": "e9729c57689b3de1cc07c5626a9cf5e472f947c6ba8d60b8195d87b156552eee"
+  },
+  {
+    "key": "engineering.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/engineering.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 9984819,
+    "sha": "8e7322b16460a654bb32032990cbcf0234279b4114db24190b6f22fc41bbbd10"
+  },
+  {
+    "key": "cstheory.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/cstheory.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 9546610,
+    "sha": "372ed41607c8339fea56277a1bd584291696f94a5d05835c4b5731282995f9aa"
+  },
+  {
+    "key": "anime.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/anime.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 9116310,
+    "sha": "8db3be2b3e846a10d3ecb9190b01e2779175b34b450607b20eb573f266feef71"
+  },
+  {
+    "key": "pets.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/pets.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 7642591,
+    "sha": "2cca1756b4e60875a8f5d4635863342dbf88c02fe72a1058efbb4b19db0a53e6"
+  },
+  {
+    "key": "vi.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/vi.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 6476612,
+    "sha": "0ed4ea26436f925faf0d02dc445d1c59381e757b381ec8004dcd0a0fee05ee5e"
+  },
+  {
+    "key": "martialarts.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/martialarts.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 6222820,
+    "sha": "7fa374e15fc0caea45843bca3362de27ae129d2eb5b619dffcece27332f47d9b"
+  },
+  {
+    "key": "ham.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/ham.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 6006928,
+    "sha": "cb6ed9fa6a50019093468804688762713649a232e6ef88caab92caf2665cec08"
+  },
+  {
+    "key": "latin.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/latin.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 5410857,
+    "sha": "f366d0de481975afbf49ce4218b6815019e4fd25424a6ee30805563a4e07fe46"
+  },
+  {
+    "key": "lifehacks.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/lifehacks.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 5346587,
+    "sha": "e7177f1022d4073e894d79e59fefa08262ad24a633fcabde220a3b7c7a7429e6"
+  },
+  {
+    "key": "quantumcomputing.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/quantumcomputing.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 5272017,
+    "sha": "942398d1bb715580bdedb7de367b8da4f18f6bb21e134fe7749770eb4f5dc6c6"
+  },
+  {
+    "key": "cseducators.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/cseducators.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 4878446,
+    "sha": "db6a36044c29fe30c410f68a318b822dda07c037fa9eddc41e08ec0fb344ce40"
+  },
+  {
+    "key": "woodworking.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/woodworking.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 4720909,
+    "sha": "1cf416a37d65f3163560d8d1cc123a12d67b50d475fe4c04e1b913fd55990a5d"
+  },
+  {
+    "key": "3dprinting.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/3dprinting.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 4655342,
+    "sha": "422cbfc479e4925ff10001a46efb9849ea19d205b7eae043121e3fde90e87a11"
+  },
+  {
+    "key": "robotics.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/robotics.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 4510365,
+    "sha": "90bb79a5506e35c97c4844e1f24e9b3c4ba5bc3ea74ffab7fc2f425482d76536"
+  },
+  {
+    "key": "sports.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/sports.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 4151841,
+    "sha": "80a3ae195a18d31de00204ec7fc05aef48ed39bbbb603b1b964e5ee6b1aa18b2"
+  },
+  {
+    "key": "avp.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/avp.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 4063280,
+    "sha": "2f8d9f4801b02976a55a6755f426bd6d036c2d161e039c51661ff20010329ed3"
+  },
+  {
+    "key": "opensource.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/opensource.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 3944176,
+    "sha": "7804b29569e0d668c92a4c2745f2342f141cfd848a134b0d2ad4442eb23d1d4e"
+  },
+  {
+    "key": "sustainability.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/sustainability.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 3456841,
+    "sha": "699b4c3687f852b17d6fca488d49bbb9cbcf20cd4e974d1dd5d8b6f3e396fded"
+  },
+  {
+    "key": "patents.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/patents.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 3149416,
+    "sha": "b47528b916c29bba470648dbfc9d2941357af8841ff2eab86c7719beaf9bd3bf"
+  },
+  {
+    "key": "portuguese.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/portuguese.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 2971623,
+    "sha": "9071824b0507b2d8b0ec7ffcc08d2fcec6f23e2cedff9be7fbafcd08cf557d51"
+  },
+  {
+    "key": "poker.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/poker.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 2809664,
+    "sha": "c88cfeba1f08028c030d2f137105d84d62d5821b3a3766345e73ab17e388a69b"
+  },
+  {
+    "key": "expatriates.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/expatriates.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 2742695,
+    "sha": "a9c208f7b2e1dc78640106ecbf8554a0f90bfc19b4433d0cfc5b38ef2fc097bd"
+  },
+  {
+    "key": "crafts.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/crafts.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 2588030,
+    "sha": "50cdb37740f79d23128d8ddfe7a968b596da91abd540e2e7a27c59104cd96b5a"
+  },
+  {
+    "key": "opendata.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/opendata.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 2495421,
+    "sha": "dd5782019ff3620ce006048a90c0d031f60250c36edb48ede5ba998f1ae5233c"
+  },
+  {
+    "key": "elementaryos.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/elementaryos.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 2460623,
+    "sha": "17889e0b797a36f50113b26b615398bbe5a7b20acab399ed8073ffff509ec8c4"
+  },
+  {
+    "key": "computergraphics.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/computergraphics.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 1869429,
+    "sha": "6c6a9a93944a8f9cc726fb76962b3b1bd5b99fcc2b22508bf60d39435076488b"
+  },
+  {
+    "key": "hardwarerecs.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/hardwarerecs.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 1657923,
+    "sha": "de5d6743cd077a25d764d86706c4a6a34da00b884f7dc553c8e6b5d1752fa86b"
+  },
+  {
+    "key": "korean.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/korean.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 1444368,
+    "sha": "65b6fcd06a8dd7da32bcb12e0a702a7467431c3904af91054c32d6ed4bde4f88"
+  },
+  {
+    "key": "languagelearning.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/languagelearning.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 1407441,
+    "sha": "9da37df39a53914b1b4fb1557f8235ad45699c20585cc891553577aae23b40fb"
+  },
+  {
+    "key": "beer.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/beer.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 1375275,
+    "sha": "2a999d4d4636c1333063c915493b6f820f24980ce4f99049f40cac77652eb797"
+  },
+  {
+    "key": "cardano.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/cardano.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 1177503,
+    "sha": "24091acca3391c0f25fa0923a711f97ff41bdb6cb6363ae854823b2c446bff50"
+  },
+  {
+    "key": "vegetarianism.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/vegetarianism.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 1044777,
+    "sha": "91e7131808616d00e2522dcc7aca8608e11c28eda66676c4a10d8bdb7ed9ad62"
+  },
+  {
+    "key": "stackapps.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/stackapps.com/train-00000-of-00001.parquet",
+    "size": 1031438,
+    "sha": "218f5e91c0be356d130574281601de738fcaf7f02ca98fbe2858cc6277314b2e"
+  },
+  {
+    "key": "eosio.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/eosio.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 711747,
+    "sha": "63d8338cde35ff26c22d6ba9bc53ad0003360fb833ac1be509ba1a3bcb0c7349"
+  },
+  {
+    "key": "tezos.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/tezos.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 523414,
+    "sha": "6f41f79d947e66a8ca14b05c77fbff0136249d0631dc95d691ac3b8cc2e36b77"
+  },
+  {
+    "key": "iota.stackexchange.com",
+    "kind": "accepted",
+    "id": "HuggingFaceH4/stack-exchange-preferences",
+    "rev": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/iota.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 375132,
+    "sha": "6ea4d5298db675fb9933360ae9e62d90cd279327d88a13807743d6a7fecb0ef0"
+  }
+]
