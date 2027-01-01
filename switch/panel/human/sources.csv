@@ -1,0 +1,7 @@
+key,kind,total,step,id,rev,path,size,sha,screened,unique_scanned,eligible_up_to_cap,draws,rollout_tokens,measured_seconds
+HelpSteer2,direct,2048,128,nvidia/HelpSteer2,990b2711a36180dd19d9c94b8627844866f8982a,preference/preference.jsonl.gz,15339272,a5cd48600fb7a330cf0ccc8f59051e24e8f236907c379f42eff1ba18da55204b,6766,6758,2048,3072,49152,62.003
+HelpSteer3,direct,2048,128,nvidia/HelpSteer3,f6d145777bcbde96137596340fab89793acd1031,preference/train.jsonl.gz,106484475,32b52e1d378f8dab1e4c9ae549da49a5d6fc0875aeafe3f9139e6053beb906bb,18021,12500,2048,3072,49152,65.803
+multipref,direct,2048,128,allenai/multipref,12910233a0238a997ebe425656e9dfed7b0ff031,data/train-00000-of-00001.parquet,19580984,14dfd204e4e25e426a49904e738e1edd5269bc5fcd5fc3b2b9344864c3569d87,6569,4481,2048,3072,49152,72.175
+oasst2,rank,2048,128,OpenAssistant/oasst2,179dd21fc55192153d94adb0e0ce8f69e222bf75,data/train-00000-of-00001-88ba0162028a73fc.parquet,63494018,9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1,12646,12500,2048,3072,49152,63.556
+CARE_multilingual_preferences,rating,1024,64,geyang627/CARE_multilingual_preferences,af5ee6713c37db9d6bc4003d23790d76c7feb0db,data/train-00000-of-00001.parquet,10637887,5083ee91d95b5d5167ca9982d59fd2ba7da9700a74f747e428ea8f4715ecd653,2277,2273,1694,1536,24576,32.933
+webgpt_comparisons,direct,2048,128,openai/webgpt_comparisons,refs%2Fconvert%2Fparquet,default/train/0000.parquet,0,16fa91a6bfa3aad2b336c0eb484ae15c39f97dfd7cba90f425bc124feae70f3a,13317,12500,2048,3072,49152,63.002
