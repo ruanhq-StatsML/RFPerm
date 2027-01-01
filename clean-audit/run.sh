@@ -15,12 +15,10 @@ if R CMD INSTALL ../R > /tmp/rfperm-install.log 2>&1; then
   echo 'Native package installed'
 else
   tail -30 /tmp/rfperm-install.log
-  echo 'Native source fallback'
+  exit 1
 fi
 Rscript - <<'END_R'
-if (requireNamespace("RFPerm",quietly=TRUE)) {
-  permTest_ <- getFromNamespace("permTest_","RFPerm")
-} else source("../R/R/permTest_.R")
+permTest_ <- getFromNamespace("permTest_","RFPerm")
 set.seed(2451)
 o=permTest_(rep(0,4),rep(0,4),1999L)
 stopifnot(all(o$d_list==0),o$d0==0)
@@ -34,6 +32,7 @@ echo '028fccd2aa6aa02f3938ff547d617eb23de01d8c9cb734a8bf1b79d4dc2959bb  input/te
 if test -f study.R; then
   .venv/bin/python prepare.py
   Rscript study.R
+  Rscript check.R
   if ! test -f note.tex; then exit 0; fi
   cp note.tex results/
   cd results
@@ -45,6 +44,6 @@ if test -f study.R; then
   cat note.txt
   mkdir -p preview
   pdftoppm -scale-to 870 -png note.pdf preview/page
-  sha256sum *.csv *.tex *.json note.pdf > SHA256SUMS
+  sha256sum *.csv *.gz *.tex *.json note.pdf > SHA256SUMS
   rm -f *.aux *.log *.out
 fi
