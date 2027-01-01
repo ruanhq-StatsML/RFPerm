@@ -1,0 +1,8 @@
+{
+  "inference_training_scoring_seconds": 7930.721738978999,
+  "corpora": 1,
+  "matched_triplets": 11,
+  "configurations": 33,
+  "sampled_tokens": 1622016,
+  "observed_episodes_not_independent": true
+}
