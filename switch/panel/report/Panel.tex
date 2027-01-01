@@ -1,0 +1,196 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.92in,top=.83in,bottom=.82in,headheight=14pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,graphicx,fancyhdr}
+\definecolor{ink}{RGB}{21,52,75}\definecolor{teal}{RGB}{0,103,95}
+\definecolor{warn}{RGB}{142,59,31}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=ink,pdftitle={When should preference optimization follow supervised fine-tuning?},pdfauthor={Heqiao}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{RFPerm \enspace / \enspace Training decisions}}
+\fancyhead[R]{\small\textcolor{ink}{Heqiao}}\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\topic}[1]{\par\addvspace{5pt}{\color{ink}\large\bfseries #1\par}\nobreak}
+\newcommand{\subtopic}[1]{\par\addvspace{3pt}{\color{teal}\bfseries #1\par}\nobreak}
+\newcommand{\tabhead}[1]{\par\addvspace{3pt}\noindent{\small\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\tnote}[1]{{\small #1\par}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\raggedbottom
+\begin{document}
+{\color{teal}\small\bfseries RESEARCH NOTE \enspace / \enspace 2 JANUARY 2027\par}
+{\LARGE\bfseries\color{ink} When should preference optimization\\[2pt] follow supervised fine-tuning?\par}
+{\small Heqiao \quad$\cdot$\quad Paired updates across 109 question-answer communities\par}
+\topic{A useful time to run the comparison}
+\textbf{Run a comparison after two SFT blocks. Keep SFT as the default.} A 1.04 percentage point gain in choosing accepted answers disappeared on fresh prompts. On 55,978 new pairs the reward update won three more decisions than continued SFT. Reviewing only disagreements would have required 16,049 labels to recover the same paired difference.
+
+We study a local decision. After $k$ supervised fine-tuning (SFT) examples, should a team spend the next $M$ prompts on more SFT, freeze the current policy, or optimize a reward learned from human feedback? Both updates start at the same weights. Each comparison measures only the next block. Later checkpoints always follow the original SFT path.
+
+\tabhead{1 \quad Initial holdout. Equal weight for each of 109 communities}
+{\small\centering
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Two-candidate choice}&\multicolumn{2}{c}{Token policy}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+$k/M$ & SFT & RL & Gain & W / T / L & Gain & $\Delta$ NLL\\
+\midrule
+1 &53.12&53.27& $+0.15$ &57 / 4 / 48& $-0.11$&$+0.033$\\
+2 &52.62&53.66& $+1.04$ &67 / 7 / 35& $-0.01$&$+0.020$\\
+4 &53.71&53.57& $-0.14$ &49 / 7 / 53& $+0.03$&$+0.013$\\
+8 &54.06&53.86& $-0.21$ &49 / 3 / 57& $+0.01$&$+0.012$\\
+\bottomrule
+\end{tabular*}\par}
+\tnote{Accuracy in percent. Gains are RL minus SFT in percentage points (pp). W / T / L counts communities with higher, equal or lower accuracy. Positive changes in negative log likelihood (NLL) indicate worse fit to the preferred prefix, in nats per token.}
+
+\subtopic{What the first result buys}
+At $2M$, the choice update corrected 4,566 decisions and spoiled 4,257 on 30,960 held-out pairs. The net was 309, or 9.98 additional agreements per 1,000 pairs when questions receive equal weight. The community average was 10.38 per 1,000. We selected this checkpoint after inspecting the first table and locked it before opening a second set of questions.
+
+\subtopic{What counts as a dataset}
+The 109 community datasets come from one H4 release. Each has a distinct source host, file digest, reward fit, policy and holdout. The 198,144 pairs include training and evaluation data. In 87 communities $M=128$, in 17 it is 64 and in five it is 32. Thus $2M$ corresponds to 256, 128 or 64 SFT examples. Among the 87 largest cohorts the choice gain at 256 was $+0.98$ pp and the token gain was $-0.006$ pp.
+
+\tnote{\textbf{Scope.} An accepted answer measures a questioner's choice. Six separate human-feedback datasets and one summarization dataset provide additional checks. These eight releases share neither a common labeling protocol nor a common interpretation of quality.}
+\newpage
+\topic{Can the decision be made before seeing the answers?}
+\subtopic{A second holdout for the selected checkpoint}
+Within each source, we continued down the same seeded ordering and took up to 1,024 unused pairs. The original prompt, tokenized context and unordered response-prefix exclusions continued across the split. We required at least 128 additional pairs, matching original paired decisions, the same validation action and identical RFPerm $p$-values.
+
+\tabhead{2 \quad New prompts at $k=2M$. Comparison with three alternatives}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Comparator & Gain (pp)& Lower bound & Corrected & Spoiled & Net\\
+\midrule
+Continue SFT & $-0.07$ & $-0.56$ & 8,026 & 8,023 & $+3$\\
+Freeze & $+0.58$ & $+0.18$ & 7,487 & 7,101 & $+386$\\
+Direct reward & $+0.95$ & $+0.37$ & 9,171 & 8,759 & $+412$\\
+\bottomrule
+\end{tabular*}\par}
+\tnote{63 communities, 55,978 pairs. The bound is the community mean minus $1.645$ times its standard error across communities. Counts weight each pair equally. The three criteria must hold together.}
+
+RL beat freezing and direct scoring on the lower-bound criterion. It missed the required $+1$ pp over SFT. Among the same 63 sites, its initial $+1.15$ pp versus SFT fell to $-0.07$ pp (approximate 95\% interval $[-0.66,0.51]$). Equal weighting of communities explains the different sign from the pooled count.
+
+\subtopic{What RFPerm adds to the decision}
+We apply \code{RFPerm::permTest\_} to frozen-policy losses on a separate reference and the incoming labeled block. We align the sign with the increase in loss and use 9,999 draws, a plus-one correction and $p\leq0.05/8$. The first panel flagged two choice blocks and five token blocks. Hash ordering makes these tests diagnostics of batch variation. There is no known chronological shift in this exercise.
+
+\tabhead{3 \quad First action per community on new choice questions}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rule & Switches & W / T / L & Conditional pp & All pp & Net pairs \\
+\midrule
+Fixed $2M$ &63&28 / 3 / 32&$-0.07$&$-0.07$&$+3$\\
+Validation estimates &38&23 / 0 / 15&$+0.56$&$+0.34$&$+136$\\
+Validation bounds &0&0 / 0 / 0&---&0.00&0\\
+RFPerm flag alone &0&0 / 0 / 0&---&0.00&0\\
+Loss features &32&19 / 0 / 13&$+0.14$&$+0.07$&$+27$\\
+Loss plus RFPerm &33&17 / 0 / 16&$+0.33$&$+0.17$&$+71$\\
+\bottomrule
+\end{tabular*}\par}
+\tnote{At most one switch per site, at its first qualifying checkpoint. Abstentions contribute zero relative to SFT. Conditional averages include only switches. Counts concern local decisions at the selected checkpoint.}
+
+\subtopic{Prediction across communities}
+We held out entire communities in five folds. Forests with 300 trees predicted validation gains over SFT and freezing using block size, position and loss summaries from other communities. We then added $-\log_{10}p$. Both rules required predicted gains above 1 pp and 0 pp respectively. Adding RFPerm changed 14 actions. Seven improved and seven worsened. The incremental $+0.11$ pp has a paired 95\% interval of $[-0.13,0.34]$. This remains exploratory.
+\newpage
+\topic{Which labels would change the decision?}
+For two fixed binary choice policies $A$ and $B$, let $h_A(i)$ be the credit for the chosen answer on question $i$ (one for agreement with the recorded label, zero otherwise, half for a tied prediction). Let $D$ contain questions where the policies choose differently. The exact paired difference on the finite pool is
+\[
+ \widehat{\Delta}_{A,B}=\frac{1}{N}\sum_{i\in D}\{h_A(i)-h_B(i)\}
+ =\frac{|D|}{N}\,\overline{(h_A-h_B)}_{\!D}.
+\]
+The denominator includes \emph{every} question. Agreement makes the paired difference zero for either possible label. The same identity holds within each community before averaging over communities.
+
+\tabhead{4 \quad Label requirements at $2M$ on 55,978 new questions}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Compare RL with & Labels needed & Can omit & Share omitted\\
+\midrule
+Continued SFT &16,049&39,929&71.33\%\\
+Frozen policy &14,588&41,390&73.94\%\\
+Direct reward ranking &17,930&38,048&67.97\%\\
+SFT and frozen policy &21,390&34,588&61.79\%\\
+All three alternatives &33,598&22,380&39.98\%\\
+\bottomrule
+\end{tabular*}\par}
+\tnote{Every original paired difference was reconstructed using only the union of the relevant disagreements. All labels already existed. These are prospective review counts for comparing fixed decisions.}
+
+\subtopic{A budget for the next evaluation}
+For a full paired census against SFT, the maximum gross reduction in review expense is $39{,}929c$ at a common label cost $c$. If all three alternatives matter, that figure falls to $22{,}380c$. Deduct the cost of scoring every case and any extra cost of adjudicating difficult disagreements. Absolute accuracy, safety audits, model training and calibration require separate coverage, including cases where both policies are wrong.
+
+For a smaller sample let $q=|D|/N$. Sample randomly within $D$ and multiply the mean difference by $q$. For illustration only, assume independent questions, constant review cost, $q=0.2867$ and a single one-sided 5\% comparison. At 80\% power for a true difference 1 pp above the decision margin, a conservative normal approximation gives
+\[
+ n_D\simeq (1.645+0.842)^2 q^2 /0.01^2\simeq 5{,}082,
+ \qquad n_{\rm uniform}\simeq 17{,}726.
+\]
+\tnote{This planning calculation uses variance bounds $q^2$ and $q$ for the two estimators. Clustered questions, repeated looks or a community-weighted target require their own design. A production review should hide both policy identities from the judge.}
+\newpage
+\fontsize{10.3}{12.4}\selectfont
+\topic{Does a win survive a fresh set of questions?}
+We repeated the paired experiment on six human-feedback datasets. Direct judgments, sibling ranks and human ratings give different preference targets. Each source has separate splits for reward fitting, reference, training, validation and testing.
+
+\tabhead{5 \quad Choice at $2M$ across six other sources. Gains in pp}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{RL minus SFT} & \multicolumn{2}{c}{New prompts}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Source & $k$ & Initial & New & Corrected / spoiled & $n$\\
+\midrule
+HelpSteer 2&256&$-4.06$&$+2.05$&126 / 105&1,024\\
+HelpSteer 3&256&$+0.63$&$-0.68$&143 / 150&1,024\\
+MultiPref&256&$-0.94$&$+0.20$&104 / 102&1,024\\
+OpenAssistant 2&256&$+4.06$&$-0.78$&86 / 94&1,024\\
+CARE&128&$0.00$&$+0.98$&56 / 51&512\\
+WebGPT&256&$+5.63$&$-0.78$&161 / 169&1,024\\
+\bottomrule
+\end{tabular*}\par}
+\tnote{The initial holdout has 320 prompts per source, or 160 for CARE. The new set has 5,632 prompts in total. All five nonzero initial differences changed sign. This table uses previously collected follow-ups and is exploratory.}
+
+\subtopic{Which records entered the second holdout?}
+Ten communities had fewer than 128 unused pairs. Of the 99 remaining, 63 reproduced the original validation and test choices, gates and $p$-values. Among the other 36 refits, 34 had $p$-value differences (maximum 0.0011), 13 differed on at least one paired decision and no gate changed. These groups overlap. Including all 99 gives 12,299 corrections and 12,282 reversals across 85,716 pairs ($+0.05$ pp per community). The conclusion is stable under this broader analysis.
+\subtopic{OpenAssistant 2 illustrates the cost of picking a winner}
+At a different checkpoint, $k=512$, the original choice policy corrected 57 SFT errors while undoing 30 correct choices. That looked like an 8.44 pp gain. Simply scoring the two candidates with the reward model would have made three more correct choices than the updated policy.
+
+On 1,024 additional prompts the policy corrected 128 decisions and spoiled 128. The paired gain was 0.00 pp, with an approximate 95\% interval of $[-3.06,3.06]$ pp. The update lost one decision to the frozen model and 20 to direct reward scoring. Paying to optimize the policy requires a comparison with the cheapest available alternative.
+
+\subtopic{What the conservative validation rule required}
+For paired correctness difference $d_i$, the rule uses $\bar d-2.7344\,s_d/\sqrt n$. The bounds must exceed 0.01 against SFT and zero against freezing. The token branch also limits the rise in preferred NLL to 0.05. The normal approximation allocates 0.05 across 16 comparisons within each source. No checkpoint passed among 872 community or 48 additional human-feedback comparisons. Small validation sets leave many decisions unresolved.
+
+\tnote{\textbf{Replay limitation.} HelpSteer 3 and WebGPT needed refits. Their choice contrasts and validation actions reproduced. Token-policy contrasts on the original test set differed by up to 0.625 pp. The reason remains unresolved. The replay archive retains those discrepancies.}
+\newpage
+\topic{What was actually trained?}
+The backbone is the frozen 14.07M-parameter Pythia model. Each 64-token context is paired with two 16-token answer prefixes. A linear Bradley--Terry reward model uses pooled hidden states and three text features. In a full community split, 256 pairs fit the reward, 128 form the reference, 1,152 feed the SFT path and the next block, 192 support validation and 320 are reserved for testing. Smaller splits scale proportionally.
+
+\subtopic{Two different uses of a reward model}
+\textbf{Choice.} The policy sees two available candidates. It maximizes the exact expected reward over the two actions with a KL penalty of 0.10 relative to the checkpoint. Direct reward ranking takes the larger fitted score without a policy update.
+
+\textbf{Generation.} A 66,177-parameter adapter shifts 512 individual token logits and one shared remainder. We sample two continuations per prompt, use the other reward as a leave-one-out baseline and penalize divergence from the checkpoint. The estimate averages three update seeds. The 109 sites produced 297,216 sampled continuations with 4,755,456 tokens. On held-out questions we score which recorded prefix gets higher average log probability. Human judges did not review the sampled outputs.
+
+\subtopic{Does changing the prefix length change the conclusion?}
+We reran the two branches using OpenAI summary comparisons. In each partition all lengths use the same posts, with model fitting on train, decisions on valid1 and evaluation on valid2. Overlap across repeated partitions prevents treating the runs as independent datasets.
+
+\tabhead{6 \quad Summarization. Mean RL minus SFT in pp over matched runs}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Two-candidate choice}&\multicolumn{3}{c}{Token policy}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+SFT examples & 8 tokens &16 tokens &24 tokens&8 tokens&16 tokens&24 tokens\\
+\midrule
+128 & $+0.48$ & $+0.01$ & $+0.34$ & $+0.47$ & $+0.40$ & $+0.46$\\
+256 & $-0.31$ & $-0.02$ & $+0.48$ & $+0.21$ & $+0.14$ & $+0.21$\\
+512 & $-0.53$ & $-0.65$ & $+0.03$ & $+0.01$ & $+0.28$ & $+0.32$\\
+1024 & $-0.02$ & $-0.25$ & $+0.08$ & $+0.23$ & $+0.10$ & $+0.10$\\
+\bottomrule
+\end{tabular*}\par}
+\tnote{Eleven matched triplets, 33 runs and 1,622,016 sampled tokens. No validation pass in 264 comparisons. Inference, updates and scoring took 7,930.72 seconds excluding setup and data preparation. Each holdout contained 2,400 comparisons.}
+
+\subtopic{Economic interpretation}
+If $V$ is the value of one additional correct choice and $N$ the number of future choices, the break-even incremental cost is $NV\Delta$, with $\Delta$ measured as a fraction against a feasible alternative. A decision should also cover annotation, reward fitting, rollouts and serving. Equal prompt counts do not equalize those costs. At $M=128$ the median token update took 3.74 seconds per RL seed versus 0.017 seconds for SFT with cached features. These CPU measurements exclude shared setup and cannot price a production deployment.
+
+\tnote{\textbf{Reproducibility.} \href{https://huggingface.co/datasets/HuggingFaceH4/stack-exchange-preferences}{H4 Stack Exchange},
+\href{https://huggingface.co/datasets/openai/summarize_from_feedback}{OpenAI comparisons},
+\href{https://huggingface.co/EleutherAI/pythia-14m}{Pythia},
+\href{https://github.com/ruanhq-StatsML/RFPerm/tree/c276f0eec97c7978d601c1943fcd0d9624cd9c8b/switch/panel}{source manifest, checksums and paired scores},
+\href{https://github.com/ruanhq-StatsML/RFPerm/actions/runs/53174939671}{timing log}. The archive records the six human-feedback sources and revision IDs.}
+\end{document}
