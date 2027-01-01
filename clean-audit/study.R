@@ -38,6 +38,8 @@ smoke <- RFPerm::permrf(D[1:300,],D[301:400,],B=1999,tr_prop=2/3)
 stopifnot(is.finite(smoke),smoke>=0,smoke<=1)
 cat("NATIVE_CALLS RFPerm::permrf smoke",smoke," and RFPerm::permTest_ gates\n")
 writeLines(capture.output(sessionInfo()),"results/session.txt")
+ledger <- gzfile("results/ledger.csv.gz","wt")
+writeLines("seed,rotated,batch,sorted_row,source_row,changed,random,balanced,RFPerm,pooled,floor",ledger)
 out <- list()
 traces <- list()
 one <- 1:100; two <- 101:200
@@ -89,6 +91,9 @@ for(s in seeds) {
     stopifnot(all(sapply(choices,function(v) length(v)==40L&&!anyDuplicated(v))))
     moved <- j!=seq_along(j)
     changed <- obs!=pool$Y
+    mask <- sapply(choices, function(sel) as.integer(seq_along(j) %in% sel))
+    write.table(data.frame(s,m,rep(c("A","B"),each=100),ix[101:300],ix[100+j],as.integer(changed),mask),ledger,
+                quote=FALSE,col.names=FALSE,row.names=FALSE,sep=",")
     raw <- evaluate(obs)
     for(nm in methods) {
       sel <- choices[[nm]]
@@ -106,6 +111,7 @@ for(s in seeds) {
   }
   if(s%%20L==0)cat("FINISHED SEED",s,"\n")
 }
+close(ledger)
 res <- do.call(rbind,out)
 stopifnot(nrow(res)==4000,all(res$restored<=res$changed),all(res$restored<=res$wrong_owner),
   all(res$after[res$rotated==0]==res$clean[res$rotated==0]))
