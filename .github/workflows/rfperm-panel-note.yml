@@ -1,0 +1,75 @@
+name: RFPerm decision panel note
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-panel-note.yml'
+      - 'switch/panel/report/Panel.tex'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build from the verified public experiment
+        run: |
+          set -euo pipefail
+          cd switch/panel
+          (cd report && grep -v '  Panel.tex$' SHA256SUMS | sha256sum -c -)
+          python3 validate.py
+          python3 decision_audit.py
+          python3 label_cost.py
+          cd report
+          export DEBIAN_FRONTEND=noninteractive
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends -y texlive-latex-base texlive-latex-recommended poppler-utils >/tmp/tex.log
+          pdflatex -halt-on-error -interaction=nonstopmode Panel.tex > latex.txt || { tail -40 latex.txt; exit 1; }
+          pdflatex -halt-on-error -interaction=nonstopmode Panel.tex > latex.txt
+          pdfinfo Panel.pdf | grep Pages
+          grep -E 'Overfull|undefined references' Panel.log || true
+          pdftotext -layout Panel.pdf Panel.txt
+          mkdir -p preview
+          pdftoppm -scale-to 870 -png Panel.pdf preview/p
+          sha256sum *.csv *.json Panel.tex Panel.pdf Panel.txt > SHA256SUMS
+          rm -f *.aux *.out *.log latex.txt
+      - name: Verified results
+        if: hashFiles('switch/panel/report/SHA256SUMS') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFPerm-Panel-Note
+          path: switch/panel/report/
+          retention-days: 1
+          if-no-files-found: error
+
+  save:
+    needs: verify
+    if: github.ref == 'refs/heads/experiment/rfperm-clean-audit-20270101' && github.repository == 'ruanhq-StatsML/RFPerm'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: RFPerm-Panel-Note
+          path: switch/panel/report/
+      - name: Save only public results to the audit branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/rfperm-clean-audit-20270101
+          cd switch/panel/report
+          sha256sum -c SHA256SUMS
+          git add -f -- *.csv *.json Panel.pdf Panel.txt preview/p-*.png SHA256SUMS
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Save the paired update note, verified contrasts, durations and previews'
+          git push origin HEAD:refs/heads/experiment/rfperm-clean-audit-20270101
