@@ -1,0 +1,13 @@
+task,block,arm,updates,median_seconds,seconds
+generation,128,sft,348,0.0167,5.6876
+generation,128,rl,1044,3.7434000000000003,3637.838
+generation,64,sft,68,0.007350000000000001,0.5438
+generation,64,rl,204,1.41295,324.3889
+generation,32,sft,20,0.0052499999999999995,0.1002
+generation,32,rl,60,1.0069,59.5565
+choice,128,sft,348,0.0054,1.7602
+choice,128,rl,348,0.0066,2.1849
+choice,64,sft,68,0.0024,0.1757
+choice,64,rl,68,0.003,0.2171
+choice,32,sft,20,0.0019,0.0365
+choice,32,rl,20,0.0023,0.0433
