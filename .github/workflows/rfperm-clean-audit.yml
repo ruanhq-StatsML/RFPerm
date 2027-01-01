@@ -1,0 +1,37 @@
+name: RFPerm public audit
+on:
+  push:
+    branches: [experiment/rfperm-clean-audit-20270101]
+    paths:
+      - '.github/workflows/rfperm-clean-audit.yml'
+      - 'clean-audit/run.sh'
+permissions:
+  contents: read
+concurrency:
+  group: rfperm-public-cleaning-audit
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check native RFPerm source
+        run: |
+          git hash-object R/R/permTest_.R
+          test "$(git hash-object R/R/permTest_.R)" = 03635f15d0d488de47a9e329a8fe916053810ac7
+          python -V
+          command -v Rscript || true
+      - name: Run the public experiment
+        if: hashFiles('clean-audit/run.sh') != ''
+        run: bash clean-audit/run.sh
+      - name: Paper and numerical checks
+        if: hashFiles('clean-audit/results/note.pdf') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFPerm-Clean-Audit
+          path: clean-audit/results/
+          retention-days: 1
+          if-no-files-found: error
